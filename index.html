@@ -3104,24 +3104,20 @@ async function fetchGithubJson(url) {
     return response.json();
 }
 
-function githubLastPageCount(response, fallbackLength = 0) {
-    const link = response.headers.get("Link") || "";
-    const last = link.match(/[?&]page=(\\d+)>; rel="last"/);
-    if (last) return Number(last[1]);
-    const next = link.match(/[?&]page=(\\d+)>; rel="next"/);
-    if (!next) return fallbackLength;
-    return null;
-}
-
-async function fetchGithubPagedCount(path) {
+async function fetchGithubPagedCount(path, perPage = 100) {
     const url = `${GAMMA_GITHUB_API}${path}`;
     const response = await fetch(url, { headers: GAMMA_GITHUB_HEADERS });
     if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
     const data = await response.json();
     const link = response.headers.get("Link") || "";
-    const last = link.match(/[?&]page=(\\d+)>; rel="last"/);
-    if (last) return Number(last[1]);
-    return Array.isArray(data) ? data.length : 0;
+    const last = link.match(/[?&]page=(\d+)>; rel="last"/);
+    if (!last) return Array.isArray(data) ? data.length : 0;
+
+    const lastPage = Number(last[1]);
+    if (lastPage <= 1) return Array.isArray(data) ? data.length : 0;
+    const lastPageUrl = `${url}${url.includes("?") ? "&" : "?"}page=${lastPage}`;
+    const lastPageData = await fetchGithubJson(lastPageUrl);
+    return ((lastPage - 1) * perPage) + (Array.isArray(lastPageData) ? lastPageData.length : 0);
 }
 
 async function fetchGithubSearchCount(query) {
@@ -3213,8 +3209,8 @@ async function loadGithubStats() {
         const since = oneYearAgo.toISOString();
 
         const optionalStats = [
-            setGithubOptionalStat("github-contributors", fetchGithubPagedCount("/contributors?per_page=100")),
-            setGithubOptionalStat("github-commits-year", fetchGithubPagedCount(`/commits?since=${encodeURIComponent(since)}&per_page=1`)),
+            setGithubOptionalStat("github-contributors", fetchGithubPagedCount("/contributors?per_page=100", 100)),
+            setGithubOptionalStat("github-commits-year", fetchGithubPagedCount(`/commits?since=${encodeURIComponent(since)}&per_page=1`, 1)),
             setGithubOptionalStat("github-open-issues", fetchGithubSearchCount("repo:takismartgamer123-rgb/Gamma-linux is:issue is:open")),
             setGithubOptionalStat("github-open-prs", fetchGithubSearchCount("repo:takismartgamer123-rgb/Gamma-linux is:pr is:open")),
             (async () => {
