@@ -15,6 +15,7 @@
   const translations = {
     en: {
       subtitle: "A practical assistant for Linux and Gamma Linux.",
+      heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.1", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
       notice: "Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.",
       checking: "Checking service…", ready: "AI service ready", setup: "AI service not configured yet",
       offline: "AI service unavailable", placeholder: "Ask about Linux, Debian, Moksha, packages or troubleshooting…",
@@ -28,6 +29,7 @@
     },
     fr: {
       subtitle: "Un assistant pratique pour Linux et Gamma Linux.",
+      heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.1", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
       notice: "Conseils uniquement : Gamma AI ne peut pas exécuter de commandes sur votre ordinateur. Vérifiez les commandes avant de les utiliser. Ne partagez pas de mots de passe ni de clés API.",
       checking: "Vérification du service…", ready: "Service IA disponible", setup: "Service IA non configuré",
       offline: "Service IA indisponible", placeholder: "Posez une question sur Linux, Debian, Moksha, les paquets ou le dépannage…",
@@ -41,6 +43,7 @@
     },
     ar: {
       subtitle: "مساعد عملي لنظام Linux وGamma Linux.",
+      heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.1", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
       notice: "للتوجيه فقط: لا يستطيع Gamma AI تنفيذ الأوامر على حاسوبك. راجع الأوامر قبل استعمالها. لا تشارك كلمات المرور أو مفاتيح API.",
       checking: "جارٍ فحص الخدمة…", ready: "خدمة الذكاء الاصطناعي جاهزة", setup: "الخدمة غير مهيأة بعد",
       offline: "الخدمة غير متاحة", placeholder: "اسأل عن Linux أو Debian أو Moksha أو الحزم أو حل المشاكل…",
@@ -64,6 +67,10 @@
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.getElementById("ai-subtitle").textContent = t("subtitle");
+    document.getElementById("ai-heading").textContent = t("heading");
+    document.getElementById("ai-brand-subtitle").textContent = t("brandSubtitle");
+    document.getElementById("ai-back-link").textContent = t("back");
+    document.getElementById("ai-footer-text").textContent = t("footer");
     document.getElementById("ai-notice").textContent = t("notice");
     input.placeholder = t("placeholder");
     send.setAttribute("aria-label", t("send"));
