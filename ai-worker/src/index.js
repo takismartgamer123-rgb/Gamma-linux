@@ -34,7 +34,7 @@ function json(data, status, origin, env) {
 function corsHeaders(origin, extra, env) {
   const headers = new Headers(extra || {});
   if (origin && isAllowedOrigin(origin, env)) {
-    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Origin", origin, env);
     headers.set("Vary", "Origin");
   }
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -79,18 +79,18 @@ async function loadKnowledge() {
   const sources = [
     {
       title: "Gamma Linux README",
-      url: "https://github.com/" + REPO + "/blob/HEAD/README.md",
-      raw: "https://raw.githubusercontent.com/" + REPO + "/HEAD/README.md"
+      url: "https://github.com/" + REPO + "/blob/main/README.md",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/README.md"
     },
     {
       title: "Gamma Linux Contribution Guide",
-      url: "https://github.com/" + REPO + "/blob/HEAD/CONTRIBUTING.md",
-      raw: "https://raw.githubusercontent.com/" + REPO + "/HEAD/CONTRIBUTING.md"
+      url: "https://github.com/" + REPO + "/blob/main/CONTRIBUTING.md",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/CONTRIBUTING.md"
     },
     {
       title: "Linux and Debian Technical Notes",
-      url: "https://github.com/" + REPO + "/blob/HEAD/ai/knowledge/linux-basics.md",
-      raw: "https://raw.githubusercontent.com/" + REPO + "/HEAD/ai/knowledge/linux-basics.md"
+      url: "https://github.com/" + REPO + "/blob/main/ai/knowledge/linux-basics.md",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/ai/knowledge/linux-basics.md"
     }
   ];
 
@@ -222,7 +222,7 @@ export default {
 
     if (request.method === "OPTIONS") {
       if (!isAllowedOrigin(origin, env)) return new Response(null, { status: 403 });
-      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+      return new Response(null, { status: 204, headers: corsHeaders(origin, null, env) });
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
@@ -238,18 +238,18 @@ export default {
     }
 
     if (url.pathname !== "/chat" || request.method !== "POST") {
-      return json({ error: "not_found" }, 404, origin);
+      return json({ error: "not_found" }, 404, origin, env);
     }
-    if (!isAllowedOrigin(origin, env)) return json({ error: "origin_not_allowed" }, 403, origin);
+    if (!isAllowedOrigin(origin, env)) return json({ error: "origin_not_allowed" }, 403, origin, env);
     if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL || env.GEMINI_MODEL.startsWith("SET_") || !env.RATE_LIMIT_KV) {
       return json({
         error: "service_not_configured",
         message: "The Gamma AI service is not fully configured yet."
-      }, 503, origin);
+      }, 503, origin, env);
     }
 
     const contentLength = Number(request.headers.get("Content-Length") || 0);
-    if (contentLength > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413, origin);
+    if (contentLength > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413, origin, env);
 
     const rate = await enforceRateLimit(request, env);
     if (!rate.allowed) {
@@ -258,7 +258,7 @@ export default {
         message: rate.reason === "rate_limited"
           ? "Rate limit reached. Please wait before trying again."
           : "Rate limiting is not configured."
-      }, rate.reason === "rate_limited" ? 429 : 503, origin);
+      }, rate.reason === "rate_limited" ? 429 : 503, origin, env);
       if (rate.retryAfter) response.headers.set("Retry-After", String(rate.retryAfter));
       return response;
     }
@@ -266,27 +266,27 @@ export default {
     let payload;
     try {
       const raw = await request.text();
-      if (raw.length > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413, origin);
+      if (raw.length > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413, origin, env);
       payload = JSON.parse(raw);
     } catch (_) {
-      return json({ error: "invalid_json" }, 400, origin);
+      return json({ error: "invalid_json" }, 400, origin, env);
     }
 
     if (!payload || !Array.isArray(payload.messages) ||
         payload.messages.length < 1 || payload.messages.length > MAX_HISTORY) {
-      return json({ error: "invalid_messages" }, 400, origin);
+      return json({ error: "invalid_messages" }, 400, origin, env);
     }
 
     const messages = [];
     for (const item of payload.messages) {
       if (!item || !["user", "model"].includes(item.role) ||
           typeof item.content !== "string" || item.content.length > MAX_MESSAGE_CHARS) {
-        return json({ error: "invalid_message" }, 400, origin);
+        return json({ error: "invalid_message" }, 400, origin, env);
       }
       messages.push({ role: item.role, parts: [{ text: item.content }] });
     }
     if (messages[messages.length - 1].role !== "user") {
-      return json({ error: "last_message_must_be_user" }, 400, origin);
+      return json({ error: "last_message_must_be_user" }, 400, origin, env);
     }
 
     try {
@@ -314,7 +314,7 @@ export default {
         return json({
           error: "ai_provider_error",
           message: "The AI provider could not complete the request. Please try again later."
-        }, 502, origin);
+        }, 502, origin, env);
       }
 
       const data = await upstream.json();
@@ -326,15 +326,15 @@ export default {
         return json({
           error: "empty_ai_response",
           message: "The AI provider returned an empty response."
-        }, 502, origin);
+        }, 502, origin, env);
       }
-      return json({ reply: reply, sources: retrieved.sources, memory: "session" }, 200, origin);
+      return json({ reply: reply, sources: retrieved.sources, memory: "session" }, 200, origin, env);
     } catch (error) {
       console.error("Gamma AI request failed.");
       return json({
         error: "internal_error",
         message: "Gamma AI encountered an internal error. Please try again."
-      }, 500, origin);
+      }, 500, origin, env);
     }
   }
 };
