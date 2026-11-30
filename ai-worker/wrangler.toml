@@ -1,0 +1,18 @@
+name = "gamma-ai-gateway"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[vars]
+# Replace this with a model ID currently available in your Google AI Studio account.
+GEMINI_MODEL = "SET_YOUR_GEMINI_MODEL"
+
+# Optional local development only. Keep false in production.
+ALLOW_LOCAL_DEV = "false"
+
+# Create a KV namespace, then uncomment and fill the binding below.
+# Required before /chat will accept requests.
+#
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
