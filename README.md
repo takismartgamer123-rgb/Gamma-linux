@@ -9,9 +9,16 @@
 Gamma Linux is a small, hardware-conscious Linux distribution project. It combines established Debian/Ubuntu bases with Gamma-specific configuration, live-system integration and ISO-building tools.
 
 - Website: https://gamma-linux.is-local.org/
+- Gamma AI (experimental): https://gamma-linux.is-local.org/ai/
 - Source code: https://github.com/takismartgamer123-rgb/Gamma-linux
 - Releases: https://github.com/takismartgamer123-rgb/Gamma-linux/releases
 - DistroWatch: https://distrowatch.com/dwres-mobile.php?waitingdistro=1101&resource=links#new
+
+## Gamma AI (experimental)
+
+The repository includes an experimental Linux assistant at the website `/ai/` route. Its static chat interface is hosted with the website; the API gateway is a separate Cloudflare Worker. The gateway uses a server-side Gemini API key and retrieves relevant project documents, latest release notes and curated Debian/Linux notes. Conversation history stays in the browser tab and is not persisted by Gamma AI. The gateway also stores a short-lived SHA-256 IP-derived rate-limit key in Cloudflare KV.
+
+See [ai-worker/README.md](ai-worker/README.md) for deployment and secret configuration. The assistant remains unavailable until the Worker, rate-limit KV namespace, Gemini secret and public endpoint URL are configured.
 
 ## Project status
 
