@@ -1,0 +1,114 @@
+:root {
+  color-scheme: dark;
+  --ai-bg: #070710;
+  --ai-panel: #10101d;
+  --ai-border: #292942;
+  --ai-text: #e9e8f3;
+  --ai-muted: #9a98b2;
+  --ai-purple: #9567f5;
+  --ai-blue: #399df4;
+  --ai-danger: #ff7588;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ai-text);
+  background: radial-gradient(800px 420px at 15% -10%, rgba(57,157,244,.13), transparent 65%),
+    radial-gradient(800px 460px at 95% 0%, rgba(149,103,245,.15), transparent 65%), var(--ai-bg);
+  font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+a { color: #bba1ff; }
+button, textarea { font: inherit; }
+.ai-topbar {
+  min-height: 64px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px clamp(14px, 4vw, 34px);
+  border-bottom: 1px solid var(--ai-border); background: rgba(7,7,16,.88); backdrop-filter: blur(16px);
+}
+.ai-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ai-mark {
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px;
+  color: white; font-size: 21px; font-weight: 900;
+  background: linear-gradient(135deg, var(--ai-blue), var(--ai-purple));
+  box-shadow: 0 8px 26px rgba(149,103,245,.22);
+}
+.ai-brand strong { display: block; color: white; font-size: 1.05rem; }
+.ai-brand small { display: block; color: var(--ai-muted); font-size: .76rem; }
+.ai-top-actions { display: flex; align-items: center; gap: 8px; }
+.ai-top-actions a, .ai-top-actions button {
+  color: var(--ai-text); text-decoration: none; border: 1px solid var(--ai-border);
+  background: #10101d; border-radius: 10px; padding: 7px 11px; cursor: pointer;
+}
+.ai-top-actions button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #7045c4, #326fc0); border-color: transparent;
+}
+.ai-shell { width: min(980px, calc(100% - 28px)); margin: 30px auto 22px; }
+.ai-heading { margin: 0 0 7px; color: white; font-size: clamp(1.65rem, 4vw, 2.25rem); }
+.ai-subtitle { margin: 0 0 20px; color: var(--ai-muted); }
+.ai-notice {
+  border: 1px solid rgba(255,176,32,.3); border-left: 4px solid #ffb020;
+  border-radius: 12px; padding: 12px 15px; margin: 0 0 16px;
+  color: #d8c9a7; background: rgba(255,176,32,.055); font-size: .9rem;
+}
+.ai-status { display: flex; align-items: center; gap: 8px; color: var(--ai-muted); font-size: .82rem; margin: 0 0 12px; }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0a93c; }
+.ai-dot.ready { background: #38c982; box-shadow: 0 0 12px rgba(56,201,130,.5); }
+.ai-dot.error { background: var(--ai-danger); }
+.ai-chat {
+  min-height: 430px; max-height: min(62vh, 720px); overflow-y: auto;
+  padding: clamp(14px, 3vw, 24px); border: 1px solid var(--ai-border); border-radius: 18px;
+  background: rgba(16,16,29,.88); box-shadow: 0 18px 60px rgba(0,0,0,.2);
+}
+.ai-message { display: flex; gap: 11px; margin: 0 0 22px; align-items: flex-start; }
+.ai-avatar {
+  flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 10px; font-size: .83rem; font-weight: 900;
+  background: linear-gradient(135deg, #286bb1, #8052d2); color: white;
+}
+.ai-message.user .ai-avatar { background: #34344c; }
+.ai-message-content { min-width: 0; flex: 1; }
+.ai-message-label { display: block; color: white; font-size: .82rem; margin: 2px 0 6px; }
+.ai-message-text { color: #d6d4e5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-message-text p { margin: 0 0 10px; }
+.ai-message-text pre {
+  overflow-x: auto; margin: 10px 0; padding: 13px; border-radius: 11px;
+  background: #080812; border: 1px solid #30304a; color: #d9d3f5;
+  direction: ltr; text-align: left; white-space: pre; font-size: .88rem;
+}
+.ai-code-head { display: flex; justify-content: space-between; color: var(--ai-muted); font-size: .73rem; }
+.ai-copy {
+  border: 1px solid var(--ai-border); background: #171729; color: #d9d3f5;
+  border-radius: 7px; padding: 3px 8px; cursor: pointer; font-size: .72rem;
+}
+.ai-sources { margin: 12px 0 0 43px; padding: 11px 13px; border: 1px solid var(--ai-border); border-radius: 11px; background: rgba(255,255,255,.018); }
+.ai-sources strong { display: block; color: var(--ai-muted); font-size: .75rem; margin-bottom: 5px; }
+.ai-sources a { display: block; font-size: .82rem; text-decoration: none; overflow-wrap: anywhere; }
+.ai-sources a:hover { text-decoration: underline; }
+.ai-composer {
+  margin-top: 13px; padding: 12px; display: flex; align-items: flex-end; gap: 10px;
+  border: 1px solid var(--ai-border); border-radius: 16px; background: #10101d;
+}
+.ai-composer textarea {
+  flex: 1; min-height: 48px; max-height: 150px; resize: vertical; outline: none;
+  border: 0; background: transparent; color: white; padding: 9px;
+}
+.ai-composer textarea::placeholder { color: #77758e; }
+.ai-send {
+  min-width: 48px; height: 46px; border: 0; border-radius: 12px; cursor: pointer;
+  color: white; font-weight: 900; background: linear-gradient(135deg, var(--ai-blue), var(--ai-purple));
+}
+.ai-send:disabled, .ai-composer textarea:disabled { opacity: .45; cursor: not-allowed; }
+.ai-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 2px; color: var(--ai-muted); font-size: .75rem; }
+.ai-clear { border: 0; background: transparent; color: #bba1ff; cursor: pointer; padding: 5px; }
+.ai-error { color: var(--ai-danger); margin: 8px 2px; font-size: .86rem; }
+.ai-footer { text-align: center; color: #77758e; font-size: .76rem; padding: 18px 10px 28px; }
+.ai-footer a { text-decoration: none; }
+html[dir="rtl"] body { text-align: right; }
+html[dir="rtl"] .ai-sources { margin: 12px 43px 0 0; }
+html[dir="rtl"] .ai-notice { border-left: 1px solid rgba(255,176,32,.3); border-right: 4px solid #ffb020; }
+html[dir="rtl"] .ai-composer textarea { text-align: right; }
+@media (max-width: 620px) {
+  .ai-topbar { align-items: flex-start; flex-wrap: wrap; }
+  .ai-top-actions { width: 100%; justify-content: flex-end; }
+  .ai-shell { margin-top: 20px; }
+  .ai-chat { min-height: 390px; max-height: 58vh; }
+  .ai-controls { align-items: flex-start; flex-direction: column; }
+}
