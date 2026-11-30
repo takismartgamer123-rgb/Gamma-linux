@@ -256,6 +256,12 @@
     clearError();
     chat.scrollTop = 0;
   });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   langButtons.forEach(button => button.addEventListener("click", () => applyLanguage(button.dataset.aiLang)));
   applyLanguage(language);
   addMessage("assistant", t("welcome"));
