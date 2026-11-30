@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gamma AI — a practical assistant for Linux and Gamma Linux.">
+  <meta name="theme-color" content="#080814">
+  <title>Gamma AI — Gamma Linux</title>
+  <link rel="stylesheet" href="/ai/chat.css">
+  <script defer src="/ai/config.js"></script>
+  <script defer src="/ai/chat.js"></script>
+</head>
+<body>
+  <header class="ai-topbar">
+    <div class="ai-brand">
+      <div class="ai-mark" aria-hidden="true">G</div>
+      <div>
+        <strong>Gamma AI</strong>
+        <small>Linux Knowledge Assistant · v0.1</small>
+      </div>
+    </div>
+    <div class="ai-top-actions" aria-label="Language and navigation">
+      <a href="/">← Gamma Linux</a>
+      <button type="button" data-ai-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-ai-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-ai-lang="ar" aria-pressed="false">AR</button>
+    </div>
+  </header>
+  <main class="ai-shell">
+    <h1 class="ai-heading">Your Linux companion.</h1>
+    <p class="ai-subtitle" id="ai-subtitle">A practical assistant for Linux and Gamma Linux.</p>
+    <div class="ai-notice" id="ai-notice" role="note">
+      Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.
+    </div>
+    <div class="ai-status" role="status" aria-live="polite">
+      <span class="ai-dot" id="ai-status-dot"></span>
+      <span id="ai-status-text">Checking service…</span>
+    </div>
+    <section class="ai-chat" id="ai-chat" aria-label="Chat messages" aria-live="polite"></section>
+    <div class="ai-error" id="ai-error" role="alert" hidden></div>
+    <form class="ai-composer" id="ai-form">
+      <label for="ai-input" class="sr-only">Message Gamma AI</label>
+      <textarea id="ai-input" rows="2" maxlength="4000" placeholder="Ask about Linux, Debian, Moksha, packages or troubleshooting…" disabled></textarea>
+      <button class="ai-send" id="ai-send" type="submit" aria-label="Send" disabled>➤</button>
+    </form>
+    <div class="ai-controls">
+      <span id="ai-session-note">Session-only chat · This conversation is cleared when you leave or refresh.</span>
+      <button class="ai-clear" id="ai-clear" type="button">New chat</button>
+    </div>
+  </main>
+  <footer class="ai-footer">
+    Gamma AI is an experimental assistant. Verify important commands and consult the
+    <a href="https://github.com/takismartgamer123-rgb/Gamma-linux">Gamma Linux source</a>.
+  </footer>
+</body>
+</html>
