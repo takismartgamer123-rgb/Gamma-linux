@@ -34,7 +34,7 @@ function json(data, status, origin, env) {
 function corsHeaders(origin, extra, env) {
   const headers = new Headers(extra || {});
   if (origin && isAllowedOrigin(origin, env)) {
-    headers.set("Access-Control-Allow-Origin", origin, env);
+    headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Vary", "Origin");
   }
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
