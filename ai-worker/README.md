@@ -94,7 +94,8 @@ Commit that public URL to GitHub. It is not a secret. The Gemini API key remains
 - Production CORS accepts only https://gamma-linux.is-local.org.
 - Keep the KV rate-limit binding configured before enabling public traffic.
 - The API key is only read by the Worker.
-- Requests and chat history are not stored by Gamma AI.
+- Chat history is kept only in the browser tab memory and is cleared on refresh or when the page is closed.
+- A SHA-256 hash derived from the client IP is stored in the rate-limit KV for up to 10 minutes; chat text is not stored there.
 - Cloudflare and Google may process request metadata/content under their own service terms. Do not send passwords, private keys, or sensitive personal data.
 - The assistant provides guidance only. It cannot execute commands on a user's computer.
 - Review provider quotas, privacy terms, and model availability before launch.
