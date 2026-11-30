@@ -21,19 +21,19 @@ const SYSTEM_PROMPT = [
   "When relevant, refer to the retrieved documentation by its source title. The interface displays the retrieved source links separately."
 ].join(" ");
 
-function json(data, status, origin) {
+function json(data, status, origin, env) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
     headers: corsHeaders(origin, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store"
-    })
+    }, env)
   });
 }
 
-function corsHeaders(origin, extra) {
+function corsHeaders(origin, extra, env) {
   const headers = new Headers(extra || {});
-  if (origin && isAllowedOrigin(origin)) {
+  if (origin && isAllowedOrigin(origin, env)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Vary", "Origin");
   }
@@ -60,7 +60,7 @@ async function readCachedText(url, cacheTtl) {
 
   const response = await fetch(url, {
     headers: {
-      "Accept": "text/plain, application/vnd.github+json",
+      "Accept": "application/vnd.github.raw, application/vnd.github+json",
       "User-Agent": "Gamma-AI-Knowledge/0.1"
     },
     cf: { cacheTtl: cacheTtl || 900, cacheEverything: true }
@@ -226,21 +226,22 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      const ready = Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL && env.RATE_LIMIT_KV);
+      const modelReady = Boolean(env.GEMINI_MODEL && !env.GEMINI_MODEL.startsWith("SET_"));
+      const ready = Boolean(env.GEMINI_API_KEY && modelReady && env.RATE_LIMIT_KV);
       return json({
         service: "Gamma AI Gateway",
         version: "0.1.0",
-        apiConfigured: Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL),
+        apiConfigured: Boolean(env.GEMINI_API_KEY && modelReady),
         rateLimitConfigured: Boolean(env.RATE_LIMIT_KV),
         status: ready ? "ready" : "setup_required"
-      }, 200, origin);
+      }, 200, origin, env);
     }
 
     if (url.pathname !== "/chat" || request.method !== "POST") {
       return json({ error: "not_found" }, 404, origin);
     }
     if (!isAllowedOrigin(origin, env)) return json({ error: "origin_not_allowed" }, 403, origin);
-    if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL || !env.RATE_LIMIT_KV) {
+    if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL || env.GEMINI_MODEL.startsWith("SET_") || !env.RATE_LIMIT_KV) {
       return json({
         error: "service_not_configured",
         message: "The Gamma AI service is not fully configured yet."
@@ -297,11 +298,10 @@ export default {
         (retrieved.context || "No matching project or technical reference was retrieved.");
 
       const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(env.GEMINI_MODEL) + ":generateContent?key=" +
-        encodeURIComponent(env.GEMINI_API_KEY);
+        encodeURIComponent(env.GEMINI_MODEL) + ":generateContent";
       const upstream = await fetch(apiUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents: messages,
@@ -310,8 +310,7 @@ export default {
       });
 
       if (!upstream.ok) {
-        const errorText = await upstream.text();
-        console.error("Gemini API returned status", upstream.status, errorText.slice(0, 500));
+        console.error("Gemini API returned status", upstream.status);
         return json({
           error: "ai_provider_error",
           message: "The AI provider could not complete the request. Please try again later."
@@ -331,7 +330,7 @@ export default {
       }
       return json({ reply: reply, sources: retrieved.sources, memory: "session" }, 200, origin);
     } catch (error) {
-      console.error("Gamma AI request failed:", String(error));
+      console.error("Gamma AI request failed.");
       return json({
         error: "internal_error",
         message: "Gamma AI encountered an internal error. Please try again."
