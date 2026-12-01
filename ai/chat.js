@@ -86,49 +86,53 @@
   }
 
   function appendTextWithCode(container, text) {
-    const fence = String.fromCharCode(96);
-    const pattern = new RegExp("\\x60{3}([a-zA-Z0-9_+-]*)\\n([\\s\\S]*?)\\x60{3}", "g");
-    let cursor = 0;
-    let match;
-    while ((match = pattern.exec(text)) !== null) {
-      if (match.index > cursor) {
-        const plain = document.createElement("div");
-        plain.className = "ai-message-text";
-        plain.textContent = text.slice(cursor, match.index);
-        container.appendChild(plain);
-      }
-      const codeWrap = document.createElement("div");
-      const head = document.createElement("div");
-      head.className = "ai-code-head";
-      const languageLabel = document.createElement("span");
-      languageLabel.textContent = match[1] || "code";
-      const copyButton = document.createElement("button");
-      copyButton.className = "ai-copy";
-      copyButton.type = "button";
-      copyButton.textContent = t("copy");
-      const codeText = match[2];
-      copyButton.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(codeText);
-          copyButton.textContent = t("copied");
-          window.setTimeout(() => { copyButton.textContent = t("copy"); }, 1200);
-        } catch (_) { copyButton.textContent = "—"; }
+    const markdown = document.createElement("div");
+    markdown.className = "ai-message-text";
+    if (window.marked && window.DOMPurify) {
+      const html = window.marked.parse(String(text || ""), { gfm: true, breaks: false });
+      markdown.innerHTML = window.DOMPurify.sanitize(html, {
+        USE_PROFILES: { html: true },
+        ADD_ATTR: ["target", "rel"]
       });
-      head.append(languageLabel, copyButton);
-      const pre = document.createElement("pre");
-      const code = document.createElement("code");
-      code.textContent = codeText.replace(/\n$/, "");
-      pre.appendChild(code);
-      codeWrap.append(head, pre);
-      container.appendChild(codeWrap);
-      cursor = pattern.lastIndex;
+      markdown.querySelectorAll("a[href]").forEach(link => {
+        const href = link.getAttribute("href") || "";
+        if (/^https?:\\/\\//i.test(href)) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else if (!href.startsWith("#") && !href.startsWith("mailto:")) {
+          link.removeAttribute("href");
+        }
+      });
+      markdown.querySelectorAll("pre").forEach(pre => {
+        const code = pre.querySelector("code");
+        const langClass = code ? Array.from(code.classList).find(name => name.startsWith("language-")) : "";
+        const lang = langClass ? langClass.slice(9) : "code";
+        const codeText = code ? code.textContent : pre.textContent;
+        const wrapper = document.createElement("div");
+        wrapper.className = "ai-code-block";
+        const head = document.createElement("div");
+        head.className = "ai-code-head";
+        const label = document.createElement("span");
+        label.textContent = lang;
+        const copyButton = document.createElement("button");
+        copyButton.className = "ai-copy";
+        copyButton.type = "button";
+        copyButton.textContent = t("copy");
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(codeText);
+            copyButton.textContent = t("copied");
+            window.setTimeout(() => { copyButton.textContent = t("copy"); }, 1200);
+          } catch (_) { copyButton.textContent = "—"; }
+        });
+        head.append(label, copyButton);
+        wrapper.append(head, pre.cloneNode(true));
+        pre.replaceWith(wrapper);
+      });
+    } else {
+      markdown.textContent = String(text || "");
     }
-    if (cursor < text.length || cursor === 0) {
-      const plain = document.createElement("div");
-      plain.className = "ai-message-text";
-      plain.textContent = text.slice(cursor);
-      container.appendChild(plain);
-    }
+    container.appendChild(markdown);
   }
 
   function addMessage(role, content, sources) {
