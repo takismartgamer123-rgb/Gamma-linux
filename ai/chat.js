@@ -96,7 +96,7 @@
       });
       markdown.querySelectorAll("a[href]").forEach(link => {
         const href = link.getAttribute("href") || "";
-        if (/^https?:\\/\\//i.test(href)) {
+        if (/^https?:\/\//i.test(href)) {
           link.target = "_blank";
           link.rel = "noopener noreferrer";
         } else if (!href.startsWith("#") && !href.startsWith("mailto:")) {
