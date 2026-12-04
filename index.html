@@ -1171,19 +1171,17 @@ html[dir="rtl"] pre { text-align: left; }
         var(--card);
     box-shadow: 0 18px 55px rgba(0,0,0,.2);
 }
-.founder-mark {
-    display: grid;
-    place-items: center;
+.founder-avatar {
+    display: block;
     width: 140px;
+    height: 140px;
     aspect-ratio: 1;
+    object-fit: cover;
+    object-position: center;
     border-radius: 28px;
-    color: #fff;
-    font-size: 2.35rem;
-    font-weight: 950;
-    letter-spacing: .04em;
-    background: linear-gradient(145deg, #2196ff, #8b5cf6 65%, #5429a6);
-    border: 1px solid rgba(255,255,255,.18);
-    box-shadow: 0 12px 38px rgba(108,99,255,.25), inset 0 1px 0 rgba(255,255,255,.2);
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 12px 38px rgba(108,99,255,.25);
+    background: var(--card);
 }
 .founder-eyebrow {
     display: inline-block;
@@ -1241,10 +1239,10 @@ html[dir="rtl"] .founder-quote {
         text-align: center;
         gap: 20px;
     }
-    .founder-mark {
+    .founder-avatar {
         width: 112px;
+        height: 112px;
         border-radius: 24px;
-        font-size: 2rem;
     }
     .founder-links {
         justify-content: center;
@@ -1686,7 +1684,16 @@ Gamma Linux — Reviving Every Computer.
         <h2>👨‍💻 About the Founder</h2>
 
         <div class="founder-card">
-            <div class="founder-mark" aria-label="Taki BTX monogram">BTX</div>
+            <img
+                class="founder-avatar"
+                src="https://linuxcommunity.io/user_avatar/linuxcommunity.io/taki_at_gamma_linux/240/7415_2.png"
+                alt="Taki BTX profile picture from LinuxCommunity"
+                width="240"
+                height="240"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+            >
             <div class="founder-content">
                 <span class="founder-eyebrow">THE FOUNDER</span>
                 <h3>Taki BTX</h3>
@@ -1697,6 +1704,7 @@ Gamma Linux — Reviving Every Computer.
                 <div class="founder-links">
                     <a class="btn primary" href="https://github.com/takismartgamer123-rgb" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
                     <a class="btn ghost" href="https://github.com/takismartgamer123-rgb/Gamma-linux" target="_blank" rel="noopener noreferrer">Gamma Linux Project</a>
+                    <a class="btn ghost" href="https://linuxcommunity.io/u/taki_at_gamma_linux" target="_blank" rel="noopener noreferrer">LinuxCommunity Profile</a>
                 </div>
                 <div class="founder-quote">“No PC deserves to die.”</div>
             </div>
