@@ -3583,22 +3583,32 @@ setInterval(refreshDistroWatchVotes, 10 * 60 * 1000);
 
     function injectLanguageSwitcher() {
         const nav = document.querySelector('body > nav, nav');
-        if (!nav || document.getElementById('gamma-language-switcher')) return;
-        const wrap = document.createElement('div');
-        wrap.id = 'gamma-language-switcher';
-        wrap.setAttribute('role', 'group');
-        wrap.setAttribute('aria-label', 'Choose language');
-        const labels = { en: 'EN', fr: 'FR', ar: 'AR' };
-        for (const lang of validLanguages) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = labels[lang];
-            button.dataset.gammaLang = lang;
-            button.setAttribute('aria-label', {en:'English',fr:'Français',ar:'العربية'}[lang]);
-            button.addEventListener('click', () => applyLanguage(lang));
-            wrap.appendChild(button);
+        if (!nav) return;
+
+        let wrap = document.getElementById('gamma-language-switcher');
+        if (!wrap) {
+            wrap = document.createElement('div');
+            wrap.id = 'gamma-language-switcher';
+            wrap.setAttribute('role', 'group');
+            wrap.setAttribute('aria-label', 'Choose language');
+            const labels = { en: 'EN', fr: 'FR', ar: 'AR' };
+            for (const lang of validLanguages) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = labels[lang];
+                button.dataset.gammaLang = lang;
+                button.setAttribute('aria-label', {en:'English',fr:'Français',ar:'العربية'}[lang]);
+                wrap.appendChild(button);
+            }
+            nav.insertBefore(wrap, nav.firstChild);
         }
-        nav.insertBefore(wrap, nav.firstChild);
+
+        // Bind both the static HTML buttons and dynamically-created buttons.
+        for (const button of wrap.querySelectorAll('button[data-gamma-lang]')) {
+            if (button.dataset.gammaBound === 'true') continue;
+            button.addEventListener('click', () => applyLanguage(button.dataset.gammaLang));
+            button.dataset.gammaBound = 'true';
+        }
     }
 
     function saveOriginals() {
