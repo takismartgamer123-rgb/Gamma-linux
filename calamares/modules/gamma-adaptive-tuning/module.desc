@@ -1,0 +1,8 @@
+---
+name: gamma-adaptive-tuning
+type: job
+interface: python
+script: main.py
+noconfig: true
+requiredModules:
+  - users
