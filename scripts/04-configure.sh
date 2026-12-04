@@ -335,6 +335,93 @@ else
 fi
 
 # ==========================================================
+# Install Gamma Adaptive and order it after users
+# ==========================================================
+
+GAMMA_ADAPTIVE_SOURCE="$ROOT/calamares/modules/gamma-adaptive-tuning"
+GAMMA_ADAPTIVE_DEST="$CHROOT/usr/lib/calamares/modules/gamma-adaptive-tuning"
+
+if [ ! -f "$GAMMA_ADAPTIVE_SOURCE/main.py" ] || [ ! -f "$GAMMA_ADAPTIVE_SOURCE/module.desc" ]; then
+    echo "ERROR: Gamma Adaptive source files are missing."
+    exit 1
+fi
+
+sudo install -d "$GAMMA_ADAPTIVE_DEST"
+sudo install -m 0644 "$GAMMA_ADAPTIVE_SOURCE/main.py" "$GAMMA_ADAPTIVE_DEST/main.py"
+sudo install -m 0644 "$GAMMA_ADAPTIVE_SOURCE/module.desc" "$GAMMA_ADAPTIVE_DEST/module.desc"
+
+if ! grep -Eq '^[[:space:]]*-[[:space:]]*gamma-adaptive-tuning[[:space:]]*
+
+sudo tee "$CAL_ROOT/branding/gamma/branding.desc" >/dev/null <<EOF
+---
+componentName: gamma
+
+strings:
+    productName: "Gamma Linux"
+    shortProductName: "Gamma"
+    version: "2.7"
+    shortVersion: "2.7"
+    versionedName: "Gamma Linux 2.7"
+    shortVersionedName: "Gamma 2.7"
+    bootloaderEntryName: "Gamma Linux"
+    productComment: "No PC deserves to die."
+    productWelcome: "Welcome to Gamma Linux"
+    productUrl: "https://github.com/takismartgamer123-rgb/Gamma-linux"
+EOF
+
+# ==========================================================
+# Installer configuration sanity check
+# ==========================================================
+
+echo "[04] Calamares configuration:"
+grep -E '^[[:space:]]*branding:' \
+    "$CAL_ROOT/settings.conf" || true
+
+# ==========================================================
+# ZRAM sanity check
+# ==========================================================
+
+echo "[04] ZRAM configuration:"
+cat "$CHROOT/etc/default/zramswap"
+
+# ==========================================================
+# Clean package cache
+# ==========================================================
+
+sudo chroot "$CHROOT" apt-get clean
+
+sudo rm -rf \
+    "$CHROOT/var/cache/apt/archives/"* \
+    "$CHROOT/tmp/"* \
+    "$CHROOT/var/tmp/"* \
+    2>/dev/null || true
+
+echo "[04] Gamma configuration completed."
+ "$CAL_ROOT/settings.conf"; then
+    TEMP_SETTINGS="$(mktemp)"
+    if ! sudo awk '
+        /^[[:space:]]*sequence:[[:space:]]*$/ { in_sequence=1 }
+        in_sequence && /^[[:space:]]*modules:[[:space:]]*$/ { in_sequence=0; in_exec=0 }
+        in_sequence && /^[[:space:]]*-[[:space:]]*show:[[:space:]]*$/ { in_exec=0 }
+        in_sequence && /^[[:space:]]*-[[:space:]]*exec:[[:space:]]*$/ { in_exec=1 }
+        {
+            print
+            if (in_sequence && in_exec && /^[[:space:]]*-[[:space:]]*users[[:space:]]*$/) {
+                print "    - gamma-adaptive-tuning"
+                inserted=1
+            }
+        }
+        END { if (!inserted) exit 42 }
+    ' "$CAL_ROOT/settings.conf" > "$TEMP_SETTINGS"; then
+        rm -f "$TEMP_SETTINGS"
+        echo "ERROR: Could not find users in Calamares exec sequence."
+        exit 1
+    fi
+    sudo install -m 0644 "$TEMP_SETTINGS" "$CAL_ROOT/settings.conf"
+    rm -f "$TEMP_SETTINGS"
+fi
+
+# ==========================================================
 # Gamma Calamares branding
 # ==========================================================
 
