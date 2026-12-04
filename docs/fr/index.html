@@ -14,7 +14,8 @@
     <div class="container topbar-inner">
       <a class="brand" href="https://gamma-linux.is-local.org/"><span class="brand-mark">Γ</span> Gamma Linux <span class="muted">/ Docs</span></a>
       <div class="top-links">
-        <a href="../">Docs home</a>\n        <a class="support-link" href="/support/">Support</a>
+        <a href="../">Docs home</a>
+        <a class="support-link" href="/support/">Support</a>
         <a href="https://gamma-linux.is-local.org/">Main website</a>
         <span class="lang-switch" aria-label="Language"><a href="../en/">EN</a><a href="../fr/" aria-current="page">FR</a><a href="../ar/">AR</a></span>
       </div>
@@ -37,22 +38,19 @@
 <section class="doc-section" id="overview" data-doc-section>
   <h2>Bienvenue dans Gamma Linux</h2>
   <p>Gamma Linux est un projet de distribution libre et open source dont l’objectif est de donner une nouvelle utilité aux anciens ordinateurs.</p>
-  <div class="note"><strong>À lire avant de commencer :</strong> Gamma est en développement actif. Le bureau, les paquets, l’installateur, la compatibilité matérielle et les exigences peuvent changer d’une image ISO à l’autre. Les notes de version de l’ISO utilisée restent la référence finale.</div>
-  <p>Cette documentation présente le parcours général. Si une instruction diffère des notes de version ou des scripts de la branche utilisée, suivez les informations propres à cette version.</p>
+  <div class="note"><strong>Version actuelle :</strong> Gamma Linux Legacy <strong>2.7.2 — Warden</strong> est la version actuellement publiée. La compatibilité Legacy est la priorité du projet pendant le cycle de développement 2.8.</div>
+  <p>Cette documentation présente le parcours général. Les notes de version et l’ISO exacte téléchargée restent la référence pour les fonctionnalités, problèmes connus et comportements propres à cette version.</p>
 </section>
 <section class="doc-section" id="editions" data-doc-section>
   <h2>Choisir la bonne édition</h2>
-  <p>Commencez par vérifier l’architecture du processeur, puis tenez compte de la mémoire et du stockage. Les valeurs ci-dessous sont des objectifs pratiques publiés sur le site du projet, pas des garanties de performances.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Édition</th><th>Architecture</th><th>RAM cible</th><th>Stockage cible</th><th>Usage prévu</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Legacy-32</strong></td><td>x86 32 bits (i386)</td><td>512 Mo+</td><td>8 Go+</td><td>Anciens ordinateurs 32 bits</td></tr>
-      <tr><td><strong>Lite-Ghost</strong></td><td>x86 64 bits (amd64)</td><td>1 Go+</td><td>10 Go+</td><td>Systèmes 64 bits modestes</td></tr>
-      <tr><td><strong>Pro-MaxMini</strong></td><td>x86 64 bits (amd64)</td><td>2 Go+</td><td>15 Go+</td><td>Machines plus puissantes</td></tr>
-    </tbody>
-  </table></div>
-  <div class="warning"><strong>Compatibilité :</strong> Un processeur 32 bits ne peut pas exécuter une image amd64. Un processeur 64 bits peut prendre en charge plusieurs modes, mais le firmware et les fichiers de démarrage doivent aussi correspondre. Vérifiez le processeur et le firmware avant le téléchargement.</div>
-  <p>Les noms et caractéristiques des éditions peuvent évoluer. Consultez toujours la page de la version exacte avant de choisir une image.</p>
+  <p>Gamma Linux Legacy 2.7.2 est l’édition actuellement publiée et maintenue. Le développement et la compilation de Lite et Pro sont en pause pendant le cycle 2.8 ; leur présence dans d’anciens scripts ne signifie pas que des ISO récentes sont disponibles.</p>
+  <div class="table-wrap"><table><thead><tr><th>Édition</th><th>État</th><th>Architecture / base</th><th>Usage prévu</th></tr></thead><tbody>
+  <tr><td><strong>Legacy 2.7.2</strong></td><td>Publiée</td><td>i386 · Debian 12 Bookworm</td><td>Anciens ordinateurs x86 32 bits</td></tr>
+  <tr><td><strong>Lite</strong></td><td>En pause</td><td>Ancienne cible : amd64 · Ubuntu 22.04</td><td>Systèmes 64 bits légers</td></tr>
+  <tr><td><strong>Pro</strong></td><td>En pause</td><td>Ancienne cible : amd64 · Ubuntu 22.04</td><td>Systèmes 64 bits plus puissants</td></tr>
+  </tbody></table></div>
+  <div class="warning"><strong>Compatibilité :</strong> Un processeur 32 bits ne peut pas exécuter une ISO amd64. Le mode du firmware et les fichiers de démarrage doivent également correspondre. Legacy 2.7.2 prend en charge le démarrage BIOS ainsi que les fichiers UEFI x86_64 et IA32. Consultez les notes de l’ISO exacte.</div>
+  <p>Le projet a utilisé 512 Mo de RAM comme cible de test basse pour Legacy, et non comme minimum garanti. L’utilisation réelle dépend du processeur, du GPU, du stockage, du firmware, des pilotes et de la charge.</p>
 </section>
 <section class="doc-section" id="download" data-doc-section>
   <h2>Télécharger et vérifier</h2>
@@ -86,19 +84,18 @@
 </section>
 <section class="doc-section" id="build" data-doc-section>
   <h2>Compiler Gamma Linux depuis les sources</h2>
-  <p>Les scripts de construction et la configuration sont disponibles dans le <a href="https://github.com/takismartgamer123-rgb/Gamma-linux">dépôt source</a>. Le README et les scripts de la branche choisie définissent le processus réel.</p>
-  <p>Le processus documenté est divisé en étapes :</p>
+  <p>Les scripts et la configuration sont disponibles dans le <a href="https://github.com/takismartgamer123-rgb/Gamma-linux">dépôt source</a>. Legacy est la cible active. Les branches Lite et Pro sont des cibles historiques/en pause et ne correspondent pas aux éditions publiées en 2.7.2.</p>
   <ol>
     <li><code>scripts/01-prepare.sh</code> — préparer le chroot de base.</li>
     <li><code>scripts/02-install-packages.sh</code> — installer les paquets de l’édition.</li>
     <li><code>scripts/03-install-gamma.sh</code> — installer les composants propres à Gamma.</li>
-    <li><code>scripts/04-configure.sh</code> — configurer le système.</li>
+    <li><code>scripts/04-configure.sh</code> — configurer le système et l’intégration de l’installateur.</li>
     <li><code>scripts/05-build-squashfs.sh</code> — créer le système de fichiers Live compressé.</li>
-    <li><code>scripts/06-build-efi.sh</code> — préparer les fichiers EFI.</li>
-    <li><code>scripts/07-build-iso.sh</code> — créer l’image ISO.</li>
-    <li><code>scripts/08-test.sh</code> — lancer les vérifications et les tests QEMU disponibles.</li>
+    <li><code>scripts/06-build-efi.sh</code> — générer les fichiers EFI.</li>
+    <li><code>scripts/07-build-iso.sh</code> — vérifier l’arborescence et créer l’ISO hybride.</li>
+    <li><code>scripts/08-test.sh</code> — vérifier la structure et lancer les tests de démarrage QEMU.</li>
   </ol>
-  <p>Pour la cible documentée <code>legacy</code>, exécutez :</p>
+  <p>Séquence de compilation Legacy (depuis la racine du dépôt) :</p>
   <pre>sudo bash scripts/01-prepare.sh legacy
 sudo bash scripts/02-install-packages.sh legacy
 sudo bash scripts/03-install-gamma.sh legacy
@@ -107,9 +104,8 @@ sudo bash scripts/05-build-squashfs.sh legacy
 sudo bash scripts/06-build-efi.sh legacy
 sudo bash scripts/07-build-iso.sh legacy
 bash scripts/08-test.sh legacy</pre>
-  <p>Remplacez <code>legacy</code> par <code>lite</code> ou <code>pro</code> uniquement si ces cibles existent dans la branche utilisée. Installez d’abord les dépendances hôtes indiquées dans le README de cette branche.</p>
-  <div class="warning"><strong>Étape destructive :</strong> le script documenté <code>01-prepare.sh</code> supprime les répertoires <code>chroot/</code>, <code>iso/</code> et <code>output/</code> du dépôt avant de préparer une nouvelle compilation. Sauvegardez leur contenu important et inspectez le script actuel avant de l’exécuter, surtout sur une autre branche.</div>
-  <p>Les tests automatisés sont utiles, mais ne remplacent pas les essais de l’ISO Live et de l’installateur sur du matériel réel.</p>
+  <div class="warning"><strong>Étape destructive :</strong> <code>01-prepare.sh</code> supprime les répertoires existants <code>chroot/</code>, <code>iso/</code> et <code>output/</code> avant une nouvelle compilation. Sauvegardez les données importantes et inspectez le script actuel avant de l’exécuter.</div>
+  <p>Le test QEMU vérifie le démarrage BIOS et, si OVMF est installé, le démarrage UEFI x86_64. Il ne remplace pas les essais sur matériel réel. Pour Legacy, vérifiez la présence de <code>EFI/BOOT/BOOTIA32.EFI</code> dans l’ISO finale.</p>
 </section>
 <section class="doc-section" id="troubleshoot" data-doc-section>
   <h2>Dépannage</h2>
@@ -137,19 +133,19 @@ bash scripts/08-test.sh legacy</pre>
 <section class="doc-section" id="contribute" data-doc-section>
   <h2>Contribuer à Gamma</h2>
   <div class="cards">
-    <div class="mini-card"><h3>Tester du matériel</h3><p>Essayez la session Live sur de vrais ordinateurs et communiquez des résultats précis.</p></div>
-    <div class="mini-card"><h3>Améliorer la documentation</h3><p>Clarifiez les instructions, traduisez les pages et ajoutez des solutions vérifiées.</p></div>
-    <div class="mini-card"><h3>Développer</h3><p>Examinez les scripts, reproduisez les problèmes et proposez des améliorations ciblées sur GitHub.</p></div>
+    <div class="mini-card"><h3>Tester Legacy</h3><p>Essayez la session Live 2.7.2 sur de vrais anciens ordinateurs et transmettez des résultats précis.</p></div>
+    <div class="mini-card"><h3>Améliorer la documentation</h3><p>Clarifiez les instructions, gardez les pages EN/FR/AR cohérentes et ajoutez des solutions vérifiées.</p></div>
+    <div class="mini-card"><h3>Développer</h3><p>Examinez les scripts, l’intégration Calamares et les composants Gamma ; proposez des correctifs ciblés.</p></div>
   </div>
-  <p>Gamma est open source. Les tests honnêtes et les critiques constructives sont les bienvenus ; un avis n’a pas besoin d’être positif pour être utile.</p>
+  <p>Consultez <a href="https://github.com/takismartgamer123-rgb/Gamma-linux/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> pour le processus, les tests et la liste de contrôle des Pull Requests. Les tests honnêtes et les critiques constructives sont les bienvenus.</p>
 </section>
 <section class="doc-section" id="faq" data-doc-section>
   <h2>Foire aux questions</h2>
-  <h3>Gamma Linux est-elle gratuite ?</h3><p>Oui. Gamma Linux est un projet libre et open source. Consultez le fichier de licence du dépôt pour connaître les conditions applicables.</p>
-  <h3>Toutes les éditions prennent-elles en charge le 32 bits ?</h3><p>Non. La cible Legacy-32 est destinée au matériel x86 32 bits. Lite-Ghost et Pro-MaxMini sont indiquées comme cibles amd64 dans la documentation actuelle du projet.</p>
-  <h3>Les valeurs de RAM sont-elles des minimums garantis ?</h3><p>Non. Ce sont des objectifs pratiques publiés par le projet. L’utilisation réelle dépend de la version, du matériel, des pilotes et de la charge de travail.</p>
+  <h3>Quelle est la version actuelle ?</h3><p>Gamma Linux Legacy 2.7.2 — Warden. Consultez <a href="https://github.com/takismartgamer123-rgb/Gamma-linux/releases">GitHub Releases</a> pour l’ISO publiée et ses notes.</p>
+  <h3>Lite et Pro sont-elles disponibles ?</h3><p>Non. Aucune ISO Lite ou Pro actuelle n’est publiée. Leur développement et leurs cibles de compilation sont en pause pendant le cycle 2.8.</p>
+  <h3>Legacy prend-elle en charge les ordinateurs 32 bits ?</h3><p>Oui. Legacy 2.7.2 est construite pour i386 (x86 32 bits). Vérifiez le firmware et le mode de démarrage avant l’installation.</p>
+  <h3>512 Mo de RAM constituent-ils un minimum garanti ?</h3><p>Non. Il s’agit d’une cible de test basse, pas d’une garantie d’utilisation sur tout ordinateur doté de 512 Mo. Le matériel et la charge ont un impact important.</p>
   <h3>Puis-je installer Gamma à côté de Windows ?</h3><p>Le double démarrage peut être possible, mais le partitionnement demande de la prudence. Sauvegardez vos données, désactivez le démarrage rapide et l’hibernation, puis vérifiez chaque modification de l’installateur.</p>
-  <h3>Où trouver la dernière ISO ?</h3><p>Utilisez la page <a href="https://github.com/takismartgamer123-rgb/Gamma-linux/releases">GitHub Releases</a>. Toutes les cibles de compilation ne disposent pas nécessairement d’une ISO publiée.</p>
 </section>
         <div class="no-results" data-no-results>Aucune section correspondante.</div>
       </div>
