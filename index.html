@@ -1115,6 +1115,42 @@ html[dir="rtl"] pre { text-align: left; }
     #gamma-language-switcher button { padding: 4px 7px; }
 }
 
+
+/* =========================
+   RELEASE SCREENSHOTS
+========================= */
+.release-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+.release-shot {
+    display: block;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    transition: .25s;
+}
+.release-shot:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139,92,246,.65);
+    box-shadow: 0 10px 28px rgba(0,0,0,.25);
+}
+.release-shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: #080810;
+}
+.release-shot figcaption {
+    padding: 10px 12px;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
 </style>
 <link rel="icon" type="image/png" href="/assets/brand/gamma-app-icon-64.png">\n<link rel="canonical" href="https://gamma-linux.is-local.org/">\n<meta property="og:url" content="https://gamma-linux.is-local.org/">\n<meta property="og:image:alt" content="Gamma Linux Aurora social preview banner">\n<meta name="twitter:image:alt" content="Gamma Linux Aurora social preview banner">
 <meta property="og:type" content="website">
@@ -1868,6 +1904,117 @@ The goal is to give old hardware another useful life.
 
 </section>
 
+
+
+<!-- ======================================================
+     RELEASE SCREENSHOTS — images hosted by GitHub Release
+====================================================== -->
+<section id="release-screenshots" class="alt">
+<div class="container">
+<h2>📸 Gamma Linux 2.7.2 — Release Screenshots</h2>
+<p style="text-align:center; max-width:760px; margin:-24px auto 30px;">
+Real screenshots from the published Warden release. Images are loaded directly from GitHub; no duplicate uploads are stored on the website.
+</p>
+<div class="release-gallery">
+<a class="release-shot" href="https://github.com/user-attachments/assets/794eaca1-b2e7-420a-8b07-275173630314" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux 2.7.2 desktop — screenshot 1">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/794eaca1-b2e7-420a-8b07-275173630314" alt="Gamma Linux 2.7.2 desktop — screenshot 1" loading="lazy" decoding="async">
+<figcaption>Warden desktop 1</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/42d0d30d-ce5f-40fd-a02d-8d965d1df333" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux 2.7.2 desktop — screenshot 2">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/42d0d30d-ce5f-40fd-a02d-8d965d1df333" alt="Gamma Linux 2.7.2 desktop — screenshot 2" loading="lazy" decoding="async">
+<figcaption>Warden desktop 2</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/f5a4b06f-277f-4fc5-8ae4-347636d55ae5" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux 2.7.2 desktop — screenshot 3">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/f5a4b06f-277f-4fc5-8ae4-347636d55ae5" alt="Gamma Linux 2.7.2 desktop — screenshot 3" loading="lazy" decoding="async">
+<figcaption>Warden desktop 3</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/358b69a7-0344-4430-8db4-22b6ad5c69a4" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 1">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/358b69a7-0344-4430-8db4-22b6ad5c69a4" alt="Gamma Linux Legacy — desktop test 1" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 1</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/39b16e04-e423-4240-ac94-aa622bf339fb" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 2">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/39b16e04-e423-4240-ac94-aa622bf339fb" alt="Gamma Linux Legacy — desktop test 2" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 2</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/2fec5ac5-c151-44b0-92a9-293181e6fcb1" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 3">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/2fec5ac5-c151-44b0-92a9-293181e6fcb1" alt="Gamma Linux Legacy — desktop test 3" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 3</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/d91573f5-0c06-4d6a-986e-b6f54b25b347" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 4">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/d91573f5-0c06-4d6a-986e-b6f54b25b347" alt="Gamma Linux Legacy — desktop test 4" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 4</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/fd857435-a4e9-4235-a2d0-d844eb13d41e" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 5">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/fd857435-a4e9-4235-a2d0-d844eb13d41e" alt="Gamma Linux Legacy — desktop test 5" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 5</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/95a69258-0ff7-4f2d-859d-9dee07da7cbe" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 6">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/95a69258-0ff7-4f2d-859d-9dee07da7cbe" alt="Gamma Linux Legacy — desktop test 6" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 6</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/eb516103-a2a5-4d09-a171-5fcff49cf451" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 7">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/eb516103-a2a5-4d09-a171-5fcff49cf451" alt="Gamma Linux Legacy — desktop test 7" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 7</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/03d8117d-cc13-4dbb-99ec-f1e29faebb5a" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 8">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/03d8117d-cc13-4dbb-99ec-f1e29faebb5a" alt="Gamma Linux Legacy — desktop test 8" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 8</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/31afc491-806c-4283-8142-2e227d40709c" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 9">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/31afc491-806c-4283-8142-2e227d40709c" alt="Gamma Linux Legacy — desktop test 9" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 9</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/cbc6eceb-3bfd-4489-98fd-536804292357" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 10">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/cbc6eceb-3bfd-4489-98fd-536804292357" alt="Gamma Linux Legacy — desktop test 10" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 10</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/41b83a08-8acf-433c-906b-c3a15b039277" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 11">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/41b83a08-8acf-433c-906b-c3a15b039277" alt="Gamma Linux Legacy — desktop test 11" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 11</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/bb0461c8-4e10-4cf1-8f32-42709065bbeb" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 12">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/bb0461c8-4e10-4cf1-8f32-42709065bbeb" alt="Gamma Linux Legacy — desktop test 12" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 12</figcaption>
+</figure>
+</a>
+<a class="release-shot" href="https://github.com/user-attachments/assets/aecae081-3f59-43f8-a4fe-79c009c57e2a" target="_blank" rel="noopener noreferrer" aria-label="Open Gamma Linux Legacy — desktop test 13">
+<figure style="margin:0;">
+<img src="https://github.com/user-attachments/assets/aecae081-3f59-43f8-a4fe-79c009c57e2a" alt="Gamma Linux Legacy — desktop test 13" loading="lazy" decoding="async">
+<figcaption>Legacy screenshot 13</figcaption>
+</figure>
+</a>
+</div>
+</div>
+</section>
 
 <!-- ======================================================
      DOWNLOAD
@@ -3237,6 +3384,8 @@ setInterval(refreshDistroWatchVotes, 10 * 60 * 1000);
 "Build recovery and maintenance tools where practical":["Créer des outils de récupération et de maintenance lorsque cela est pertinent","إنشاء أدوات الاستعادة والصيانة عندما يكون ذلك عمليًا"],
 "The roadmap is a direction, not a promise.":["La feuille de route indique une direction, pas une promesse.","خارطة الطريق توجه للمشروع وليست وعدًا."],
 "Gamma is developed around real hardware, testing, and available resources.":["Gamma se développe autour du matériel réel, des tests et des ressources disponibles.","يُطوّر Gamma بالاعتماد على العتاد الحقيقي والاختبارات والموارد المتاحة."]};
+    translations["📸 Gamma Linux 2.7.2 — Release Screenshots"] = ["📸 Captures d’écran de Gamma Linux 2.7.2", "📸 لقطات شاشة Gamma Linux 2.7.2"];
+    translations["Real screenshots from the published Warden release. Images are loaded directly from GitHub; no duplicate uploads are stored on the website."] = ["Captures réelles de la version Warden publiée. Les images sont chargées directement depuis GitHub, sans téléversement en double sur le site.", "لقطات حقيقية من إصدار Warden المنشور. تُحمّل الصور مباشرة من GitHub دون إعادة رفعها إلى الموقع."];
     const validLanguages = ['en', 'fr', 'ar'];
     const localeIndex = { fr: 0, ar: 1 };
     let currentLanguage = 'en';
