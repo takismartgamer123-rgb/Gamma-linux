@@ -1,68 +1,82 @@
 # Contributing to Gamma Linux
 
-Thank you for considering a contribution to Gamma Linux.
+Thank you for your interest in contributing to Gamma Linux.
 
-Gamma is a lightweight Linux distribution project focused on extending the useful life of older computers. Contributions are welcome when they are practical, reproducible and respectful of the project's compatibility goals.
+Gamma is a free and open-source distribution project focused on keeping older computers useful. Contributions should be practical, reproducible and consistent with the project's priorities: compatibility, low resource use, maintainability and honest technical documentation.
 
-- Repository: https://github.com/takismartgamer123-rgb/Gamma-linux
-- Issues: https://github.com/takismartgamer123-rgb/Gamma-linux/issues
-- Releases: https://github.com/takismartgamer123-rgb/Gamma-linux/releases
+- **Repository:** https://github.com/takismartgamer123-rgb/Gamma-linux
+- **Issues:** https://github.com/takismartgamer123-rgb/Gamma-linux/issues
+- **Releases:** https://github.com/takismartgamer123-rgb/Gamma-linux/releases
+- **Documentation:** https://gamma-linux.is-local.org/docs/
+
+## Current project focus
+
+The currently published release is **Gamma Linux Legacy 2.7.2 — Warden**. Legacy compatibility and testing are the active focus during the 2.8 development cycle. Lite and Pro work is paused; do not assume those historical build targets represent currently supported downloadable editions.
+
+Contributions that improve Legacy compatibility, installation reliability, hardware detection, documentation, translations or build reproducibility are especially useful.
 
 ## Ways to contribute
 
 You can help by:
 
-- Reporting reproducible bugs.
-- Testing release ISOs on real hardware and virtual machines.
-- Improving build scripts, installer behavior or hardware compatibility.
-- Fixing documentation and translations.
-- Proposing focused improvements through GitHub Issues and Pull Requests.
+- Testing the live ISO on physical computers and virtual machines.
+- Reporting reproducible bugs with accurate hardware details.
+- Improving build scripts, Calamares integration or hardware compatibility.
+- Fixing documentation, translations and broken links.
+- Reviewing code and proposing focused improvements.
+- Improving Gamma applications or project-specific components.
 
 ## Before opening an issue
 
-Search existing issues first. If the problem has not already been reported, create a new issue with a descriptive title and include as much relevant information as possible.
+Search existing issues to avoid duplicates. Use a clear title and describe one problem per report whenever possible.
 
-### Bug report details
+### Bug report checklist
 
-- PC manufacturer and model
-- CPU model and architecture (32-bit or 64-bit)
-- RAM amount
-- Storage type and capacity
-- Gamma edition and exact version/build
-- Boot mode (Legacy BIOS or UEFI)
-- Steps to reproduce the issue
-- Expected behavior and actual behavior
-- Relevant logs, screenshots or error messages
+Include the relevant details:
 
-For installation problems, include the relevant partitioning context, but remove personal information. Never attach passwords, private keys, personal documents or unrelated disk contents.
+- Computer manufacturer and model.
+- CPU model and architecture (i386/32-bit or amd64/64-bit).
+- RAM amount and storage type.
+- Gamma edition and exact version/build or ISO filename.
+- Firmware mode (Legacy BIOS or UEFI).
+- Steps to reproduce the problem.
+- Expected behavior and actual behavior.
+- Relevant logs, screenshots or error messages.
+- Whether the issue also occurs in the live session or only after installation.
 
-## Feature requests
+Do not publish passwords, private keys, access tokens, serial numbers, personal files or unrelated disk contents. Redact identifying information from logs and screenshots.
 
-A useful feature request explains:
+## Feature proposals
 
-1. The problem or use case.
-2. Why the current behavior is insufficient.
+For a feature request, explain:
+
+1. The problem or user need.
+2. The current behavior and why it is insufficient.
 3. The proposed change.
-4. Possible compatibility, resource-use or maintenance impact.
+4. Expected impact on compatibility, memory, storage, boot time and maintenance.
+5. How the change could be tested.
 
-Discuss large architectural changes in an issue before investing time in implementation.
+Discuss large architectural changes in an issue before beginning substantial implementation.
 
 ## Development workflow
 
 1. Fork the repository.
-2. Create a focused branch from the default branch (`main`).
+2. Create a focused branch from `main`.
 3. Make one logical change at a time.
-4. Test the change and document the test environment.
-5. Push your branch to your fork.
-6. Open a Pull Request against `main`.
+4. Keep the patch limited to the component being changed.
+5. Test the change and record the environment and results.
+6. Update relevant documentation and translations.
+7. Push the branch to your fork.
+8. Open a Pull Request against `main`.
 
 Suggested branch names:
 
 - `feature/<short-description>`
 - `fix/<short-description>`
 - `docs/<short-description>`
+- `test/<short-description>`
 
-Suggested commit message format:
+Suggested commit format:
 
 ```text
 type(scope): short description
@@ -70,75 +84,83 @@ type(scope): short description
 
 Examples:
 
-- `fix(installer): handle legacy BIOS partitioning`
-- `docs(readme): clarify ISO build workflow`
-- `feat(theme): add Gamma desktop defaults`
+- `fix(installer): handle missing user configuration`
+- `docs(build): clarify Legacy ISO workflow`
+- `feat(desktop): improve Moksha defaults`
+- `test(boot): validate IA32 EFI files`
 
-Keep commit subjects concise and explain non-obvious reasoning in the commit body.
+Keep commit subjects concise. Explain non-obvious decisions and compatibility trade-offs in the commit body.
 
 ## Build and test safety
 
-The build workflow is implemented in the numbered scripts under `scripts/`. Read the relevant scripts before running them.
+The numbered scripts in `scripts/` define the ISO build workflow. Read the current scripts before running them; their behavior can change between branches.
 
-**Important:** `scripts/01-prepare.sh` removes the existing `chroot/`, `iso/` and `output/` directories before preparing a new build. Back up any files you need from those directories first.
+**Important:** `scripts/01-prepare.sh` removes the existing repository `chroot/`, `iso/` and `output/` directories before preparing a new build. Back up anything important first. Do not run it in a working tree containing data you need to keep.
 
-For ISO-related changes:
+For ISO or boot changes:
 
-- Build the edition affected by your change.
-- Run the ISO validation and QEMU test scripts where possible.
-- Test BIOS/UEFI modes that the edition is intended to support.
+- Build the affected target from a clean, backed-up workspace.
+- Run `scripts/08-test.sh` when its dependencies are available.
+- Check the ISO structure and BIOS boot record.
+- Check UEFI x86_64 boot with OVMF when available.
+- For Legacy changes, verify that the IA32 EFI loader is present in the ISO.
 - Test the live environment and installer separately.
-- Record hardware or VM details and any skipped tests.
+- Test physical hardware where possible and record any skipped tests.
 
-A QEMU boot check alone does not prove that installation, networking, graphics, sound or all physical hardware work correctly.
+A QEMU boot check is not proof that installation, networking, graphics, audio, suspend, Wi-Fi or every physical device works. Do not claim broad hardware support from a single successful VM boot.
 
-Never test destructive partitioning or disk operations on your primary machine. Use a VM with disposable disk images or expendable test hardware.
+Never test destructive partitioning or disk operations on your primary computer. Use a disposable VM disk or dedicated test hardware.
 
 ## Code and documentation guidelines
 
-- Follow the style already used in the affected files.
-- Keep shell scripts compatible with the Bash version and tools expected by the build environment.
-- Use clear error messages and fail safely when required files or dependencies are missing.
-- Avoid adding unnecessary packages or background services.
-- Do not claim performance figures, hardware support or completed features without reproducible evidence.
-- Update the README or release notes when a change affects users.
+- Follow the conventions already used in the affected component.
+- Keep shell scripts compatible with the Bash and utilities expected by the build environment.
+- Validate arguments and required files before destructive or privileged operations.
+- Prefer clear error messages and safe failure behavior.
+- Avoid unnecessary packages, background services and resource-heavy dependencies.
+- Keep architecture-specific behavior explicit.
+- Do not hard-code secrets, API keys, tokens or private credentials.
+- Do not include generated ISOs, build chroots, caches or unrelated binary artifacts in a Pull Request.
+- Update the README, docs and release notes when user-visible behavior changes.
+- Keep English, French and Arabic documentation aligned when changing shared instructions.
+- Support and performance claims must be based on reproducible evidence.
 
-The repository currently contains Shell, C and CMake code, alongside build and automation files. Keep changes focused on the relevant component.
+The repository contains Bash, Python, C, CMake, HTML, CSS and JavaScript components. Keep changes focused and include appropriate tests for the language and component involved.
 
 ## Pull Request checklist
 
 Before requesting review, confirm:
 
-- [ ] The change has a clear purpose and scope.
-- [ ] The relevant scripts or components have been tested.
-- [ ] Test results and limitations are described.
-- [ ] Documentation is updated where needed.
+- [ ] The change has a clear purpose and limited scope.
+- [ ] The relevant code or scripts have been tested.
+- [ ] Test environment, results and skipped checks are described.
+- [ ] Documentation and affected translations are updated.
 - [ ] No credentials, personal data or unrelated generated files are included.
-- [ ] Destructive build steps and disk operations have been handled safely.
+- [ ] Destructive build steps were reviewed and handled safely.
+- [ ] Compatibility and resource-use effects are explained.
 
-## Security issues
+## Security reports
 
-Do not publish details of an exploitable security vulnerability in a public issue. Contact the project maintainer privately at:
+Do not publish exploitable vulnerability details in a public issue. Contact the project maintainer privately at:
 
-**takismartgamer123@gmail.com**
+**founder@mail.gamma-linux.is-local.org**
 
-Include reproducible technical details while avoiding disclosure of user data or secrets.
+Include enough technical information to reproduce the issue, but do not send passwords, unrelated personal data or live credentials.
 
 ## Communication
 
-- General contact: takismartgamer123@gmail.com
-- Telegram: https://t.me/GammaLinuxDZ
-- Messenger: https://m.me/j/AbahTOn_gqLy8R3k/?send_source=gc%3Acopy_invite_link
+- **Project contact:** founder@mail.gamma-linux.is-local.org
+- **Telegram:** https://t.me/GammaLinuxDZ
 
-## License
+## Licensing
 
-The repository's `LICENSE.md` identifies the project-specific Gamma components as MIT-licensed. Contributions are expected to be submitted under terms compatible with the repository's stated project license. Third-party components retain their own upstream licenses.
+Review [LICENSE.md](LICENSE.md) and the relevant upstream license notices before contributing. Project-specific files and third-party components may have different licensing terms.
 
-By submitting a contribution, you confirm that you have the right to submit it under those terms. If you are unsure about licensing or ownership, clarify that before submitting the contribution.
+By submitting a contribution, you confirm that you have the right to submit the work under terms compatible with the applicable project license. If ownership or licensing is unclear, clarify it before submitting.
 
 ## Thank you
 
-Every careful bug report, test and improvement helps make Gamma Linux more reliable.
+Every careful test, clear bug report, translation and focused improvement helps make Gamma Linux more reliable.
 
 **No PC deserves to die.**  
 **Made in Algeria 🇩🇿**
