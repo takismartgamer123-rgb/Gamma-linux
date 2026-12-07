@@ -1025,6 +1025,18 @@ footer {
 }
 
 
+
+/* HERO DOWNLOAD COUNTER + EXPANDABLE COMMUNITY */
+.hero-download-community{width:min(420px,100%);margin:30px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero-download-community .github-stat-link{width:100%;max-width:300px}
+.hero-download-community .github-stat{border-color:rgba(139,92,246,.42);background:linear-gradient(135deg,rgba(139,92,246,.13),rgba(33,150,255,.05)),var(--card)}
+.hero-download-goal{width:100%;margin:0;text-align:left}
+.community-toggle{width:100%;max-width:300px!important;margin:4px 0 0!important;display:flex;justify-content:center;align-items:center;gap:10px}
+.community-toggle span{font-size:1.2rem;line-height:1}
+.community-stats[hidden]{display:none!important}
+.community-stats{padding:22px 0 0;border:0;background:none}
+@media(max-width:650px){.hero-download-community{margin-top:24px}.hero-download-goal{padding:13px}}
+
 /* GAMMA COMMUNITY ANALYTICS */
 .community-stats{padding:92px 20px 30px;background:radial-gradient(700px 260px at 50% 0%,rgba(139,92,246,.13),transparent 75%)}
 .community-panel{max-width:1120px;margin:0 auto;padding:22px;background:linear-gradient(145deg,rgba(139,92,246,.09),rgba(33,150,255,.035)),var(--card);border:1px solid rgba(139,92,246,.32);border-radius:20px;box-shadow:0 10px 35px rgba(0,0,0,.18)}
@@ -1264,29 +1276,6 @@ html[dir="rtl"] .founder-quote {
     <a href="#source">Source</a>
 </nav>
 
-<!-- GAMMA COMMUNITY ANALYTICS -->
-<section class="community-stats" id="community-stats" aria-label="Gamma Linux community statistics"><div class="community-panel">
-<div class="community-heading"><div><span class="community-eyebrow">COMMUNITY SNAPSHOT</span><h2>Gamma Linux Community</h2><p>Real visits, real downloads, and a growing open-source community.</p></div><div class="community-controls"><select id="analytics-range" aria-label="Analytics reporting period"><option value="365">Last 12 months</option><option value="30">Last 30 days</option></select><button class="community-refresh" id="analytics-refresh" type="button" aria-label="Refresh community analytics" title="Refresh">↻</button></div></div>
-<div class="community-grid">
-<div class="community-metric"><small>Pageviews</small><strong id="community-pageviews">—</strong><span class="metric-note" id="community-pageviews-change">Open Domains Analytics</span></div>
-<div class="community-metric"><small>Unique visitors</small><strong id="community-visitors">—</strong><span class="metric-note">Distinct visitors in selected period</span></div>
-<div class="community-metric"><small>Visits</small><strong id="community-visits">—</strong><span class="metric-note" id="community-visits-change">Website sessions</span></div>
-<div class="community-metric"><small>Bounce rate</small><strong id="community-bounce-rate">—</strong><span class="metric-note" id="community-bounces">Bounces</span></div>
-<div class="community-metric"><small>Average visit time</small><strong id="community-average-time">—</strong><span class="metric-note" id="community-total-time">Total engagement time</span></div>
-<div class="community-metric"><small>Active visitors now</small><strong id="community-active">—</strong><span class="metric-note">Live activity snapshot</span></div>
-<div class="community-metric community-download"><small>Total ISO downloads</small><strong id="community-downloads">—</strong><span class="metric-note">GitHub Release assets · ISO files only</span></div></div>
-<div class="community-goal"><div class="community-goal-head"><span>🚀 Download milestone</span><strong id="community-goal-label">Loading GitHub downloads…</strong></div><div class="community-progress" role="progressbar" aria-label="Progress toward the next 100-download milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="community-goal-progress"><span id="community-goal-fill"></span></div><div class="community-status" id="community-goal-note">The goal advances automatically every 100 ISO downloads.</div></div>
-<div class="community-sections">
-<div class="community-block"><h3>Traffic history</h3><div class="community-traffic" id="community-traffic"><span class="community-empty">Loading traffic history…</span></div></div>
-<div class="community-block"><h3>Popular pages</h3><div class="community-bars" id="community-pages"><span class="community-empty">Loading page data…</span></div></div>
-<div class="community-block"><h3>Top referrers</h3><div class="community-bars" id="community-referrers"><span class="community-empty">Loading referrers…</span></div></div>
-<div class="community-block"><h3>Top countries</h3><div class="community-bars" id="community-countries"><span class="community-empty">Loading countries…</span></div></div>
-<div class="community-block"><h3>Devices</h3><div class="community-bars" id="community-devices"><span class="community-empty">Loading devices…</span></div></div></div>
-<div class="community-status" id="community-analytics-status" role="status" aria-live="polite">Connecting to Open Domains Analytics…</div>
-</div></section>
-
-
-
 <!-- ======================================================
      HERO
 ====================================================== -->
@@ -1330,6 +1319,49 @@ html[dir="rtl"] .founder-quote {
             <br>
             Gamma Linux — Reviving Every Computer.
         </div>
+
+
+    <div class="hero-download-community">
+        <a
+                    id="github-downloads-link"
+                    class="github-stat-link"
+                    href="https://github.com/takismartgamer123-rgb/Gamma-linux/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <div class="github-stat">
+                        <div class="github-stat-icon">📥</div>
+                        <span class="github-stat-value" id="github-downloads">—</span>
+                        <span class="github-stat-label">Total ISO Downloads</span>
+                    </div>
+                </a>
+        <div class="community-goal hero-download-goal">
+            <div class="community-goal-head"><span>🚀 Download milestone</span><strong id="community-goal-label">Loading GitHub downloads…</strong></div>
+            <div class="community-progress" role="progressbar" aria-label="Progress toward the next 100-download milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="community-goal-progress"><span id="community-goal-fill"></span></div>
+            <div class="community-status" id="community-goal-note">The goal advances automatically every 100 ISO downloads.</div>
+        </div>
+        <button class="btn ghost community-toggle" id="community-toggle" type="button" aria-expanded="false" aria-controls="community-stats">🌐 Gamma Community <span aria-hidden="true">＋</span></button>
+    </div>
+    <!-- GAMMA COMMUNITY ANALYTICS -->
+<section class="community-stats" id="community-stats" hidden aria-label="Gamma Linux community statistics"><div class="community-panel">
+<div class="community-heading"><div><span class="community-eyebrow">COMMUNITY SNAPSHOT</span><h2>Gamma Linux Community</h2><p>Real visits, real downloads, and a growing open-source community.</p></div><div class="community-controls"><select id="analytics-range" aria-label="Analytics reporting period"><option value="365">Last 12 months</option><option value="30">Last 30 days</option></select><button class="community-refresh" id="analytics-refresh" type="button" aria-label="Refresh community analytics" title="Refresh">↻</button></div></div>
+<div class="community-grid">
+<div class="community-metric"><small>Pageviews</small><strong id="community-pageviews">—</strong><span class="metric-note" id="community-pageviews-change">Open Domains Analytics</span></div>
+<div class="community-metric"><small>Unique visitors</small><strong id="community-visitors">—</strong><span class="metric-note">Distinct visitors in selected period</span></div>
+<div class="community-metric"><small>Visits</small><strong id="community-visits">—</strong><span class="metric-note" id="community-visits-change">Website sessions</span></div>
+<div class="community-metric"><small>Bounce rate</small><strong id="community-bounce-rate">—</strong><span class="metric-note" id="community-bounces">Bounces</span></div>
+<div class="community-metric"><small>Average visit time</small><strong id="community-average-time">—</strong><span class="metric-note" id="community-total-time">Total engagement time</span></div>
+<div class="community-metric"><small>Active visitors now</small><strong id="community-active">—</strong><span class="metric-note">Live activity snapshot</span></div>
+</div>
+<div class="community-sections">
+<div class="community-block"><h3>Traffic history</h3><div class="community-traffic" id="community-traffic"><span class="community-empty">Loading traffic history…</span></div></div>
+<div class="community-block"><h3>Popular pages</h3><div class="community-bars" id="community-pages"><span class="community-empty">Loading page data…</span></div></div>
+<div class="community-block"><h3>Top referrers</h3><div class="community-bars" id="community-referrers"><span class="community-empty">Loading referrers…</span></div></div>
+<div class="community-block"><h3>Top countries</h3><div class="community-bars" id="community-countries"><span class="community-empty">Loading countries…</span></div></div>
+<div class="community-block"><h3>Devices</h3><div class="community-bars" id="community-devices"><span class="community-empty">Loading devices…</span></div></div></div>
+<div class="community-status" id="community-analytics-status" role="status" aria-live="polite">Connecting to Open Domains Analytics…</div>
+</div></section>
+
 
     </div>
 
@@ -1375,19 +1407,7 @@ html[dir="rtl"] .founder-quote {
                     </div>
                 </a>
 
-                <a
-                    id="github-downloads-link"
-                    class="github-stat-link"
-                    href="https://github.com/takismartgamer123-rgb/Gamma-linux/releases"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <div class="github-stat">
-                        <div class="github-stat-icon">📥</div>
-                        <span class="github-stat-value" id="github-downloads">—</span>
-                        <span class="github-stat-label">Total ISO Downloads</span>
-                    </div>
-                </a>
+                
 
                 <a
                     id="github-total-downloads-link"
@@ -3380,8 +3400,18 @@ function formatCommunityNumber(v){return Number(v||0).toLocaleString()}
 function formatCommunityDuration(v){const n=Math.max(0,Math.round(Number(v)||0)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?h+"h "+m+"m":m?m+"m "+s+"s":s+"s"}
 function renderCommunityBars(id,entries,empty){const c=document.getElementById(id);if(!c)return;c.replaceChildren();const a=Array.isArray(entries)?entries.filter(x=>x&&x.x!=null):[];if(!a.length){const e=document.createElement("span");e.className="community-empty";e.textContent=communityText(empty);c.append(e);return}const rows=a.slice().sort((x,y)=>Number(y.y||0)-Number(x.y||0)).slice(0,8),max=Math.max(1,...rows.map(x=>Number(x.y||0)));rows.forEach(x=>{const r=document.createElement("div");r.className="community-bar-row";const l=document.createElement("span");l.className="community-bar-label";l.textContent=String(x.x);const t=document.createElement("span");t.className="community-bar-track";const f=document.createElement("span");f.className="community-bar-fill";f.style.width=Math.max(2,Number(x.y||0)/max*100)+"%";t.append(f);const v=document.createElement("span");v.className="community-bar-value";v.textContent=formatCommunityNumber(x.y);r.append(l,t,v);c.append(r)})}
 function renderCommunityTraffic(points,days){const c=document.getElementById("community-traffic");if(!c)return;c.replaceChildren();const a=Array.isArray(points)?points.slice(days===30?-30:-12):[];if(!a.length){const e=document.createElement("span");e.className="community-empty";e.textContent=communityText("Traffic history is unavailable.");c.append(e);return}const max=Math.max(1,...a.map(x=>Number(x.y||0)));a.forEach(x=>{const item=document.createElement("div");item.className="community-traffic-item";const b=document.createElement("span");b.className="community-traffic-bar";b.style.height=Math.max(2,Number(x.y||0)/max*100)+"%";b.title=new Date(x.x).toLocaleDateString()+": "+formatCommunityNumber(x.y);const l=document.createElement("span");l.className="community-traffic-label";const d=new Date(x.x);l.textContent=days===30?d.toLocaleDateString(undefined,{day:"numeric"}):d.toLocaleDateString(undefined,{month:"short"});item.append(b,l);c.append(item)})}
-function renderDownloadGoal(v){const n=Number(v);if(!Number.isFinite(n)||n<0)return;const goal=(Math.floor(n/100)+1)*100,p=n/goal*100;const count=document.getElementById("community-downloads"),label=document.getElementById("community-goal-label"),fill=document.getElementById("community-goal-fill"),bar=document.getElementById("community-goal-progress"),note=document.getElementById("community-goal-note");if(count)count.textContent=formatCommunityNumber(n);if(label)label.textContent=formatCommunityNumber(n)+" / "+formatCommunityNumber(goal)+" ISO downloads";if(fill)fill.style.width=p.toFixed(2)+"%";if(bar)bar.setAttribute("aria-valuenow",String(Math.round(p)));if(note)note.textContent=formatCommunityNumber(goal-n)+" more downloads to the next milestone · +100 per milestone"}
+function renderDownloadGoal(v){const n=Number(v);if(!Number.isFinite(n)||n<0)return;const goal=(Math.floor(n/100)+1)*100,p=n/goal*100;const count=document.getElementById("github-downloads"),label=document.getElementById("community-goal-label"),fill=document.getElementById("community-goal-fill"),bar=document.getElementById("community-goal-progress"),note=document.getElementById("community-goal-note");if(count)count.textContent=formatCommunityNumber(n);if(label)label.textContent=formatCommunityNumber(n)+" / "+formatCommunityNumber(goal)+" ISO downloads";if(fill)fill.style.width=p.toFixed(2)+"%";if(bar)bar.setAttribute("aria-valuenow",String(Math.round(p)));if(note)note.textContent=formatCommunityNumber(goal-n)+" more downloads to the next milestone · +100 per milestone"}
 async function loadCommunityAnalytics(days){const btn=document.getElementById("analytics-refresh");if(btn)btn.disabled=true;setCommunityStatus("Loading Open Domains Analytics…");try{const res=await fetch(GAMMA_ANALYTICS_ENDPOINT+"/analytics?days="+encodeURIComponent(days),{headers:{Accept:"application/json"},cache:"no-store"});if(!res.ok)throw Error("Analytics gateway HTTP "+res.status);const p=await res.json(),d=p&&p.data;if(!d||!d.stats)throw Error("Unexpected analytics response");const s=d.stats,put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=formatCommunityNumber(v)};put("community-pageviews",s.pageviews);put("community-visitors",s.visitors);put("community-visits",s.visits);put("community-bounces",s.bounces);put("community-active",d.active&&d.active.visitors);const br=document.getElementById("community-bounce-rate");if(br)br.textContent=(s.visits?Number(s.bounces)/Number(s.visits)*100:0).toFixed(1)+"%";const av=document.getElementById("community-average-time");if(av)av.textContent=formatCommunityDuration(s.visits?Number(s.totaltime)/Number(s.visits):0);const tt=document.getElementById("community-total-time");if(tt)tt.textContent=formatCommunityDuration(s.totaltime)+" total";const pc=document.getElementById("community-pageviews-change");if(pc){pc.dataset.gammaMessage="Previous period: "+formatCommunityNumber(s.comparison&&s.comparison.pageviews);pc.textContent=communityText(pc.dataset.gammaMessage)}const vc=document.getElementById("community-visits-change");if(vc){vc.dataset.gammaMessage="Previous period: "+formatCommunityNumber(s.comparison&&s.comparison.visits);vc.textContent=communityText(vc.dataset.gammaMessage)}renderCommunityTraffic(d.pageviews&&d.pageviews.pageviews,Number(days));renderCommunityBars("community-pages",d.metrics&&d.metrics.pages,"No popular-page data returned for this period.");renderCommunityBars("community-referrers",d.metrics&&d.metrics.referrers,"No referrer data returned for this period.");renderCommunityBars("community-countries",d.metrics&&d.metrics.countries,"No country data returned for this period.");renderCommunityBars("community-devices",d.metrics&&d.metrics.devices,"No device data returned for this period.");setCommunityStatus("Live analytics from Open Domains · Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))}catch(e){console.warn("Gamma analytics unavailable:",e);setCommunityStatus("Website analytics are temporarily unavailable. GitHub download statistics remain independent.",true)}finally{if(btn)btn.disabled=false}}
+
+const communityToggle=document.getElementById("community-toggle");
+const communityPanel=document.getElementById("community-stats");
+communityToggle?.addEventListener("click",()=>{
+  const opening=communityPanel.hidden;
+  communityPanel.hidden=!opening;
+  communityToggle.setAttribute("aria-expanded",String(opening));
+  communityToggle.querySelector("span").textContent=opening?"−":"＋";
+  if(opening) loadCommunityAnalytics(Number(document.getElementById("analytics-range")?.value||365));
+});
 document.getElementById("analytics-range")?.addEventListener("change",e=>loadCommunityAnalytics(Number(e.target.value)));
 document.getElementById("analytics-refresh")?.addEventListener("click",()=>loadCommunityAnalytics(Number(document.getElementById("analytics-range")?.value||365)));
 loadCommunityAnalytics(365);setInterval(()=>loadCommunityAnalytics(Number(document.getElementById("analytics-range")?.value||365)),15*60*1000);
@@ -3446,7 +3476,7 @@ loadCommunityAnalytics(365);setInterval(()=>loadCommunityAnalytics(Number(docume
 "Gamma is developed around real hardware, testing, and available resources.":["Gamma se développe autour du matériel réel, des tests et des ressources disponibles.","يُطوّر Gamma بالاعتماد على العتاد الحقيقي والاختبارات والموارد المتاحة."]};
     translations["📸 Gamma Linux 2.7.2 — Release Screenshots"] = ["📸 Captures d’écran de Gamma Linux 2.7.2", "📸 لقطات شاشة Gamma Linux 2.7.2"];
     translations["Real screenshots from the published Warden release. Images are loaded directly from GitHub; no duplicate uploads are stored on the website."] = ["Captures réelles de la version Warden publiée. Les images sont chargées directement depuis GitHub, sans téléversement en double sur le site.", "لقطات حقيقية من إصدار Warden المنشور. تُحمّل الصور مباشرة من GitHub دون إعادة رفعها إلى الموقع."];
-    Object.assign(translations,{"COMMUNITY SNAPSHOT":["APERÇU DE LA COMMUNAUTÉ","لمحة عن المجتمع"],"Gamma Linux Community":["Communauté Gamma Linux","مجتمع Gamma Linux"],"Real visits, real downloads, and a growing open-source community.":["De vraies visites, de vrais téléchargements et une communauté open source en croissance.","زيارات حقيقية وتنزيلات حقيقية ومجتمع مفتوح المصدر ينمو."],"Last 12 months":["12 derniers mois","آخر 12 شهرًا"],"Last 30 days":["30 derniers jours","آخر 30 يومًا"],"Pageviews":["Pages vues","مشاهدات الصفحات"],"Unique visitors":["Visiteurs uniques","الزوار الفريدون"],"Visits":["Visites","الزيارات"],"Distinct visitors in selected period":["Visiteurs distincts sur la période sélectionnée","زوار مختلفون خلال الفترة المحددة"],"Website sessions":["Sessions du site","جلسات الموقع"],"Bounce rate":["Taux de rebond","معدل الارتداد"],"Bounces":["Rebonds","مرات الارتداد"],"Average visit time":["Durée moyenne de visite","متوسط مدة الزيارة"],"Total engagement time":["Temps total d’engagement","إجمالي وقت التفاعل"],"Active visitors now":["Visiteurs actifs maintenant","الزوار النشطون الآن"],"Live activity snapshot":["Instantané de l’activité en direct","لقطة للنشاط المباشر"],"Total ISO downloads":["Téléchargements ISO au total","إجمالي تنزيلات ISO"],"Download milestone":["Objectif de téléchargements","هدف التحميلات"],"Traffic history":["Historique du trafic","سجل الزيارات"],"Popular pages":["Pages populaires","الصفحات الأكثر زيارة"],"Top referrers":["Principales sources de trafic","أبرز مصادر الزيارات"],"Top countries":["Principaux pays","أبرز البلدان"],"Devices":["Appareils","الأجهزة"],"Traffic history is unavailable.":["Historique du trafic indisponible.","سجل الزيارات غير متاح."],"No popular-page data returned for this period.":["Aucune donnée de page populaire pour cette période.","لم تُرجع بيانات للصفحات الأكثر زيارة في هذه الفترة."],"No referrer data returned for this period.":["Aucune source de trafic pour cette période.","لم تُرجع بيانات لمصادر الزيارات في هذه الفترة."],"No country data returned for this period.":["Aucune donnée de pays pour cette période.","لم تُرجع بيانات للبلدان في هذه الفترة."],"No device data returned for this period.":["Aucune donnée d’appareil pour cette période.","لم تُرجع بيانات للأجهزة في هذه الفترة."],"Loading Open Domains Analytics…":["Chargement des statistiques Open Domains…","جارٍ تحميل إحصائيات Open Domains…"],"Website analytics are temporarily unavailable. GitHub download statistics remain independent.":["Les statistiques du site sont temporairement indisponibles. Les téléchargements GitHub restent indépendants.","إحصائيات الموقع غير متاحة مؤقتًا. إحصائيات تنزيلات GitHub مستقلة."]});
+    Object.assign(translations,{"🌐 Gamma Community":["🌐 Communauté Gamma","🌐 مجتمع Gamma"],"COMMUNITY SNAPSHOT":["APERÇU DE LA COMMUNAUTÉ","لمحة عن المجتمع"],"Gamma Linux Community":["Communauté Gamma Linux","مجتمع Gamma Linux"],"Real visits, real downloads, and a growing open-source community.":["De vraies visites, de vrais téléchargements et une communauté open source en croissance.","زيارات حقيقية وتنزيلات حقيقية ومجتمع مفتوح المصدر ينمو."],"Last 12 months":["12 derniers mois","آخر 12 شهرًا"],"Last 30 days":["30 derniers jours","آخر 30 يومًا"],"Pageviews":["Pages vues","مشاهدات الصفحات"],"Unique visitors":["Visiteurs uniques","الزوار الفريدون"],"Visits":["Visites","الزيارات"],"Distinct visitors in selected period":["Visiteurs distincts sur la période sélectionnée","زوار مختلفون خلال الفترة المحددة"],"Website sessions":["Sessions du site","جلسات الموقع"],"Bounce rate":["Taux de rebond","معدل الارتداد"],"Bounces":["Rebonds","مرات الارتداد"],"Average visit time":["Durée moyenne de visite","متوسط مدة الزيارة"],"Total engagement time":["Temps total d’engagement","إجمالي وقت التفاعل"],"Active visitors now":["Visiteurs actifs maintenant","الزوار النشطون الآن"],"Live activity snapshot":["Instantané de l’activité en direct","لقطة للنشاط المباشر"],"Total ISO downloads":["Téléchargements ISO au total","إجمالي تنزيلات ISO"],"Download milestone":["Objectif de téléchargements","هدف التحميلات"],"Traffic history":["Historique du trafic","سجل الزيارات"],"Popular pages":["Pages populaires","الصفحات الأكثر زيارة"],"Top referrers":["Principales sources de trafic","أبرز مصادر الزيارات"],"Top countries":["Principaux pays","أبرز البلدان"],"Devices":["Appareils","الأجهزة"],"Traffic history is unavailable.":["Historique du trafic indisponible.","سجل الزيارات غير متاح."],"No popular-page data returned for this period.":["Aucune donnée de page populaire pour cette période.","لم تُرجع بيانات للصفحات الأكثر زيارة في هذه الفترة."],"No referrer data returned for this period.":["Aucune source de trafic pour cette période.","لم تُرجع بيانات لمصادر الزيارات في هذه الفترة."],"No country data returned for this period.":["Aucune donnée de pays pour cette période.","لم تُرجع بيانات للبلدان في هذه الفترة."],"No device data returned for this period.":["Aucune donnée d’appareil pour cette période.","لم تُرجع بيانات للأجهزة في هذه الفترة."],"Loading Open Domains Analytics…":["Chargement des statistiques Open Domains…","جارٍ تحميل إحصائيات Open Domains…"],"Website analytics are temporarily unavailable. GitHub download statistics remain independent.":["Les statistiques du site sont temporairement indisponibles. Les téléchargements GitHub restent indépendants.","إحصائيات الموقع غير متاحة مؤقتًا. إحصائيات تنزيلات GitHub مستقلة."]});
     const validLanguages = ['en', 'fr', 'ar'];
     const localeIndex = { fr: 0, ar: 1 };
     let currentLanguage = 'en';
