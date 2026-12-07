@@ -77,6 +77,22 @@ curl https://YOUR-WORKER-URL/health
 
 The health response must show status: ready before the chat can work.
 
+## Website analytics endpoint
+
+The Worker exposes a read-only `GET /analytics?days=365` endpoint for the Gamma Linux website. It proxies Open Domains Analytics so the API token never reaches browser JavaScript.
+
+1. Create an Open Domains API token with the `analytics:read` permission for `gamma-linux.is-local.org`.
+2. From this directory, add it as a Cloudflare Worker secret:
+
+~~~bash
+npx wrangler secret put OPEN_DOMAINS_API_TOKEN
+~~~
+
+3. Paste the token only into Wrangler's secure prompt. Never put it in this repository, HTML, or frontend JavaScript.
+4. Deploy the updated Worker using `npx wrangler deploy`.
+
+The endpoint supports 30-day and 365-day reporting windows, uses the Africa/Algiers timezone, and caches upstream responses for five minutes. Production CORS remains restricted to the Gamma Linux website origin.
+
 ## 6. Connect the website
 
 Edit ai/config.js and set endpoint to the deployed Worker base URL, without a trailing slash:
