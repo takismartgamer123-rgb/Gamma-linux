@@ -258,6 +258,29 @@ export default {
       }, 200, origin, env);
     }
 
+    if (url.pathname === "/analytics" && request.method === "GET") {
+      if (!isAllowedOrigin(origin, env)) return json({ error: "origin_not_allowed" }, 403, origin, env);
+      if (!env.OPEN_DOMAINS_API_TOKEN) return json({ error: "analytics_not_configured" }, 503, origin, env);
+      const requestedDays = Number(url.searchParams.get("days") || 365);
+      const days = requestedDays === 30 ? 30 : 365;
+      const cache = caches.default;
+      const cacheKey = new Request("https://gamma-analytics-cache.internal/stats?days=" + days);
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) return new Response(cached.body, { status: cached.status, headers: corsHeaders(origin, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }, env) });
+      } catch (_) {}
+      try {
+        const endpoint = "https://open-domains.com/api/v1/analytics/" + encodeURIComponent("gamma-linux.is-local.org") + "/stats?days=" + days + "&timezone=Africa%2FAlgiers";
+        const upstream = await fetch(endpoint, { headers: { "Accept": "application/json", "Authorization": "Bearer " + env.OPEN_DOMAINS_API_TOKEN } });
+        if (!upstream.ok) { console.error("Open Domains analytics returned HTTP", upstream.status); return json({ error: "analytics_upstream_error", upstreamStatus: upstream.status }, 502, origin, env); }
+        const payload = await upstream.json();
+        if (!payload || !payload.data || !payload.data.stats) return json({ error: "analytics_invalid_response" }, 502, origin, env);
+        const body = JSON.stringify(payload);
+        try { await cache.put(cacheKey, new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } })); } catch (_) {}
+        return json(payload, 200, origin, env);
+      } catch (_) { console.error("Open Domains analytics request failed."); return json({ error: "analytics_fetch_failed" }, 502, origin, env); }
+    }
+
     if (url.pathname !== "/chat" || request.method !== "POST") {
       return json({ error: "not_found" }, 404, origin, env);
     }
