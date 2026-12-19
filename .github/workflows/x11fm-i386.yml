@@ -42,6 +42,7 @@ jobs:
 
               git clone --depth 1 https://github.com/HalanoSiblee/X11FM.git upstream
               cp -a packaging/x11fm/debian upstream/debian
+              chmod 0755 upstream/debian/rules
               cd upstream
 
               # Debian 12 i386 targets the 32-bit x86 baseline; never tune for the runner CPU.
