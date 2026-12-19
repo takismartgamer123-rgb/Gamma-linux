@@ -1,0 +1,30 @@
+Source: x11fm
+Section: utils
+Priority: optional
+Maintainer: Gamma Linux <takismartgamer123-rgb@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ g++,
+ pkg-config,
+ libx11-dev,
+ libxft-dev,
+ libfontconfig-dev,
+ libssl-dev,
+ zlib1g-dev,
+ libarchive-dev,
+ libmagic-dev,
+ libpng-dev,
+ libjpeg-dev,
+ libwebp-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/HalanoSiblee/X11FM
+
+Package: x11fm
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Suggests: aria2, zoxide
+Description: lightweight X11 file manager written in C++20
+ X11FM is a file manager drawn directly with Xlib and Xft, without a GUI
+ toolkit. It provides tabs, file operations, archive handling, thumbnails,
+ search, and background workers.
