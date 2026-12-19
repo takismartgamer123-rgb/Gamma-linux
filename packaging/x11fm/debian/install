@@ -1,1 +1,2 @@
 debian/x11fm.desktop usr/share/applications/
+debian/tmp/usr/bin/x11fm usr/bin/
