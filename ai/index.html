@@ -18,7 +18,7 @@
       <div class="ai-mark" aria-hidden="true">G</div>
       <div>
         <strong>Gamma AI</strong>
-        <small id="ai-brand-subtitle">Linux Knowledge Assistant · v0.1</small>
+        <small id="ai-brand-subtitle">Linux Knowledge Assistant · v0.2</small>
       </div>
     </div>
     <div class="ai-top-actions" aria-label="Language and navigation">
@@ -56,6 +56,13 @@
         <select id="ai-model">
           <option value="">Loading models…</option>
         </select>
+      </div>
+      <p class="ai-model-count" id="ai-model-count" aria-live="polite">Cloudflare model catalog: loading…</p>
+      <div class="ai-provider-health" aria-label="Provider availability">
+        <span>Provider status</span>
+        <span><i class="ai-provider-dot" id="ai-provider-groq"></i> Groq</span>
+        <span><i class="ai-provider-dot" id="ai-provider-cloudflare"></i> Cloudflare</span>
+        <span><i class="ai-provider-dot" id="ai-provider-gemini"></i> Gemini</span>
       </div>
       <p class="ai-provider-help" id="ai-provider-help">Auto order: Groq → Cloudflare → Gemini.</p>
       <div class="ai-gemini-warning" id="ai-gemini-warning" role="note">
