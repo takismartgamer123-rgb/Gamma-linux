@@ -17,6 +17,12 @@
   const modelRow = document.getElementById("ai-model-row");
   const providerHelp = document.getElementById("ai-provider-help");
   const geminiWarning = document.getElementById("ai-gemini-warning");
+  const modelCount = document.getElementById("ai-model-count");
+  const providerDots = {
+    groq: document.getElementById("ai-provider-groq"),
+    cloudflare: document.getElementById("ai-provider-cloudflare"),
+    gemini: document.getElementById("ai-provider-gemini")
+  };
 
   const translations = {
     en: {
@@ -28,7 +34,7 @@
       catalogLoading: "Loading available models…", catalogUnavailable: "Model catalog unavailable — using the configured default.",
       geminiWarning: "⚠️ Gemini is unstable. Your answer may arrive in 5 seconds, 5 minutes, or approximately one geological era. Please bring snacks and patience.",
       providerResult: "Provider",
-      heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.1", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
+      heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.2", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
       notice: "Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.",
       checking: "Checking service…", ready: "AI service ready", setup: "AI service not configured yet",
       offline: "AI service unavailable", placeholder: "Ask about Linux, Debian, Moksha, packages or troubleshooting…",
@@ -49,7 +55,7 @@
       catalogLoading: "Chargement des modèles disponibles…", catalogUnavailable: "Catalogue indisponible — modèle par défaut utilisé.",
       geminiWarning: "⚠️ Gemini est instable. La réponse peut arriver en 5 secondes, 5 minutes ou environ une ère géologique. Prévoyez des snacks et beaucoup de patience.",
       providerResult: "Fournisseur",
-      heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.1", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
+      heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.2", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
       notice: "Conseils uniquement : Gamma AI ne peut pas exécuter de commandes sur votre ordinateur. Vérifiez les commandes avant de les utiliser. Ne partagez pas de mots de passe ni de clés API.",
       checking: "Vérification du service…", ready: "Service IA disponible", setup: "Service IA non configuré",
       offline: "Service IA indisponible", placeholder: "Posez une question sur Linux, Debian, Moksha, les paquets ou le dépannage…",
@@ -70,7 +76,7 @@
       catalogLoading: "جارٍ تحميل النماذج المتاحة…", catalogUnavailable: "قائمة النماذج غير متاحة — سيتم استخدام النموذج الافتراضي.",
       geminiWarning: "⚠️ Gemini غير مستقر. قد تصلك الإجابة بعد 5 ثوانٍ أو 5 دقائق أو حقبة جيولوجية كاملة. أحضر بعض الوجبات والكثير من الصبر.",
       providerResult: "المزوّد",
-      heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.1", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
+      heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.2", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
       notice: "للتوجيه فقط: لا يستطيع Gamma AI تنفيذ الأوامر على حاسوبك. راجع الأوامر قبل استعمالها. لا تشارك كلمات المرور أو مفاتيح API.",
       checking: "جارٍ فحص الخدمة…", ready: "خدمة الذكاء الاصطناعي جاهزة", setup: "الخدمة غير مهيأة بعد",
       offline: "الخدمة غير متاحة", placeholder: "اسأل عن Linux أو Debian أو Moksha أو الحزم أو حل المشاكل…",
@@ -141,7 +147,6 @@
     geminiWarning.textContent = t("geminiWarning");
     providerHelp.textContent = t(settings.mode === "auto" ? "autoHelp" :
       settings.mode === "manual" ? "manualHelp" : "fallbackHelp");
-    geminiWarning.hidden = false;
   }
 
   async function loadCloudflareModels(fallbackModel) {
@@ -163,6 +168,9 @@
       modelCatalogReady = false;
     }
 
+    if (modelCount) modelCount.textContent = modelCatalogReady
+      ? "Cloudflare model catalog: " + cloudflareModels.length + " models available"
+      : "Cloudflare model catalog unavailable";
     modelSelect.replaceChildren();
     if (modelCatalogReady) {
       cloudflareModels.forEach(item => {
@@ -318,6 +326,11 @@
       const data = await response.json();
       if (response.ok && data.status === "ready") {
         cloudflareDefaultModel = data.cloudflareModel || cloudflareDefaultModel;
+        Object.keys(providerDots).forEach(name => {
+          const available = !!(data.providers && data.providers[name]);
+          const dot = providerDots[name];
+          if (dot) { dot.classList.toggle("available", available); dot.classList.toggle("unavailable", !available); dot.title = name + (available ? " available" : " unavailable"); }
+        });
         setStatus("ready", "ready");
         loadCloudflareModels(cloudflareDefaultModel);
         input.disabled = false;
