@@ -93,7 +93,7 @@ async function callGemini(env, messages, systemText) {
     });
     if (!response.ok) {
       lastError = "http_" + response.status;
-      if (response.status === 429 || response.status >= 500 || response.status === 404) continue;
+      if (response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500) continue;
       throw new Error(lastError);
     }
     const data = await response.json();
@@ -191,8 +191,10 @@ async function listCloudflareChatModels(env) {
 
 function isRetryableProviderError(error) {
   const reason = String(error && error.message || error || "");
+  const status = reason.startsWith("http_") ? Number(reason.slice(5)) : 0;
   return reason === "empty_response" || reason === "network_error" ||
-    reason === "timeout" || /^http_(408|425|429|5\\d\\d)$/.test(reason);
+    reason === "timeout" || status === 408 || status === 425 || status === 429 ||
+    (status >= 500 && status <= 599);
 }
 
 function json(data, status, origin, env) {
@@ -545,7 +547,9 @@ export default {
         ? payload.provider : "groq";
       const requestedModel = typeof payload.model === "string" ? payload.model : "";
       if (requestedProvider === "cloudflare" && requestedModel &&
-          !/^@cf\\/[a-z0-9._-]+\\/[a-z0-9._-]+$/i.test(requestedModel)) {
+          (!requestedModel.startsWith("@cf/") ||
+           requestedModel.split("/").length !== 3 ||
+           !requestedModel.split("/").every(function (part) { return /^[a-z0-9._-]+$/i.test(part); }))) {
         return json({ error: "invalid_model" }, 400, origin, env);
       }
       const providers = {
