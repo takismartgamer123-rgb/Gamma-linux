@@ -182,3 +182,12 @@ html[dir="rtl"] .ai-composer textarea { text-align: right; }
 
 .ai-provider-result { margin: -15px 0 22px 45px; color: var(--ai-muted); font-size: .72rem; }
 html[dir="rtl"] .ai-provider-result { margin: -15px 45px 22px 0; }
+
+
+/* Multi-provider availability and live model count */
+.ai-model-count { grid-column: 1 / -1; margin: -5px 0 0; color: var(--ai-muted); font-size: .76rem; }
+.ai-provider-health { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; color: var(--ai-muted); font-size: .76rem; }
+.ai-provider-health > span { display: inline-flex; align-items: center; gap: 6px; }
+.ai-provider-dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #777; box-shadow: 0 0 0 3px rgba(120,120,120,.12); }
+.ai-provider-dot.available { background: #36d98a; box-shadow: 0 0 0 3px rgba(54,217,138,.13); }
+.ai-provider-dot.unavailable { background: #ff657a; box-shadow: 0 0 0 3px rgba(255,101,122,.13); }
