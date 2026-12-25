@@ -546,7 +546,7 @@ export default {
       const requestedProvider = ["groq", "cloudflare", "gemini"].includes(payload.provider)
         ? payload.provider : "groq";
       const requestedModel = typeof payload.model === "string" ? payload.model : "";
-      if (requestedProvider === "cloudflare" && requestedModel &&
+      if (requestedModel &&
           (!requestedModel.startsWith("@cf/") ||
            requestedModel.split("/").length !== 3 ||
            !requestedModel.split("/").every(function (part) { return /^[a-z0-9._-]+$/i.test(part); }))) {
