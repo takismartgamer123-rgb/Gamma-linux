@@ -1,0 +1,64 @@
+name: Build X11FM (Debian i386)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/x11fm-i386
+    paths:
+      - ".github/workflows/x11fm-i386.yml"
+      - "packaging/x11fm/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build .deb on Debian 12 i386
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Gamma packaging
+        uses: actions/checkout@v4
+
+      - name: Enable i386 emulation
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: i386
+
+      - name: Build package
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --platform linux/386 \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            i386/debian:bookworm-slim \
+            bash -euxo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                build-essential debhelper devscripts dpkg-dev pkg-config git ca-certificates \
+                libx11-dev libxft-dev libfontconfig-dev libssl-dev zlib1g-dev \
+                libarchive-dev libmagic-dev libpng-dev libjpeg-dev libwebp-dev
+
+              git clone --depth 1 https://github.com/HalanoSiblee/X11FM.git upstream
+              cp -a packaging/x11fm/debian upstream/debian
+              chmod 0755 upstream/debian/rules
+              cd upstream
+
+              # Debian 12 i386 targets the 32-bit x86 baseline; never tune for the runner CPU.
+              sed -i "s/-O3 -march=native -flto/-O2 -march=i686/" Makefile
+
+              dpkg-buildpackage -us -uc -b
+              mkdir -p /workspace/dist
+              cp ../x11fm_*.deb /workspace/dist/
+              dpkg-deb --info /workspace/dist/x11fm_*.deb
+              test "$(dpkg-deb -f /workspace/dist/x11fm_*.deb Architecture)" = "i386"
+            '
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: x11fm-debian12-i386
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 14

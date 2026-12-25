@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	# Avoid -march=native: packages must run beyond the build host.
+	sed -i 's/-O3 -march=native -flto/-O2 -march=i686/' Makefile
+	dh_auto_build
+
+override_dh_auto_install:
+	install -D -m 0755 x11fm debian/tmp/usr/bin/x11fm

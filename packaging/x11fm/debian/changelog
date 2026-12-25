@@ -1,0 +1,6 @@
+x11fm (0.1.0-1) bookworm; urgency=medium
+
+  * Initial Gamma Linux packaging for Debian 12 i386.
+  * Build with the i686 baseline instead of host-specific CPU tuning.
+
+ -- Gamma Linux <takismartgamer123-rgb@users.noreply.github.com>  Sat, 19 Dec 2026 21:09:00 +0100
