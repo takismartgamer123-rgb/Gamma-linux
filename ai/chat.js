@@ -134,9 +134,10 @@
     document.getElementById("ai-provider-label").textContent = t("providerLabel");
     document.getElementById("ai-model-label").textContent = t("modelLabel");
     providerSelect.disabled = settings.mode === "auto";
-    const cloudflareRelevant = settings.mode === "auto" || settings.provider === "cloudflare";
+    const cloudflareRelevant = settings.mode !== "manual" || settings.provider === "cloudflare";
     modelRow.hidden = !cloudflareRelevant;
     modelSelect.disabled = !cloudflareRelevant || !modelCatalogReady;
+    geminiWarning.hidden = settings.mode === "manual" && settings.provider !== "gemini";
     geminiWarning.textContent = t("geminiWarning");
     providerHelp.textContent = t(settings.mode === "auto" ? "autoHelp" :
       settings.mode === "manual" ? "manualHelp" : "fallbackHelp");
