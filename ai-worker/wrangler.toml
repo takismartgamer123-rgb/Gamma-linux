@@ -12,6 +12,8 @@ GROQ_MODEL = "openai/gpt-oss-120b"
 
 # Workers AI model used through the native env.AI binding.
 CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# Used only by the server-side model catalog endpoint. This is an account identifier, not a secret.
+CLOUDFLARE_ACCOUNT_ID = "SET_YOUR_CLOUDFLARE_ACCOUNT_ID"
 
 # Optional Gemini fallback. Replace with a model enabled for your Google AI Studio account.
 GEMINI_MODEL = "SET_YOUR_GEMINI_MODEL"
