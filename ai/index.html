@@ -34,6 +34,34 @@
     <div class="ai-notice" id="ai-notice" role="note">
       Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.
     </div>
+    <section class="ai-provider-panel" aria-label="AI provider settings">
+      <div class="ai-provider-row">
+        <label for="ai-mode" id="ai-mode-label">Provider mode</label>
+        <select id="ai-mode">
+          <option value="auto">Auto · recommended</option>
+          <option value="manual">Manual · selected provider only</option>
+          <option value="fallback">Manual + fallback</option>
+        </select>
+      </div>
+      <div class="ai-provider-row">
+        <label for="ai-provider" id="ai-provider-label">Preferred provider</label>
+        <select id="ai-provider">
+          <option value="groq">Groq</option>
+          <option value="cloudflare">Cloudflare Workers AI</option>
+          <option value="gemini">Gemini</option>
+        </select>
+      </div>
+      <div class="ai-provider-row" id="ai-model-row" hidden>
+        <label for="ai-model" id="ai-model-label">Cloudflare model</label>
+        <select id="ai-model">
+          <option value="">Loading models…</option>
+        </select>
+      </div>
+      <p class="ai-provider-help" id="ai-provider-help">Auto order: Groq → Cloudflare → Gemini.</p>
+      <div class="ai-gemini-warning" id="ai-gemini-warning" role="note">
+        ⚠️ Gemini is unstable. Your answer may arrive in 5 seconds, 5 minutes, or approximately one geological era. Please bring snacks and patience.
+      </div>
+    </section>
     <div class="ai-status" role="status" aria-live="polite">
       <span class="ai-dot" id="ai-status-dot"></span>
       <span id="ai-status-text">Checking service…</span>
