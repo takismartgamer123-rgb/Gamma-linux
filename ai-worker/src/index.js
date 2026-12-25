@@ -149,14 +149,21 @@ async function listCloudflareChatModels(env) {
     }
 
     const batch = payload.result.filter(function (model) {
-      const id = typeof model.model_id === "string" ? model.model_id : "";
-      const task = String(model.task || model.modality || "").toLowerCase();
+      const id = typeof model.model_id === "string"
+        ? model.model_id
+        : (typeof model.name === "string" ? model.name : "");
+      const taskValue = model.task || model.modality || "";
+      const taskName = taskValue && typeof taskValue === "object"
+        ? (taskValue.name || taskValue.id || "")
+        : taskValue;
+      const task = String(taskName).toLowerCase();
       return id.startsWith("@cf/") &&
         (task.includes("text generation") || task.includes("text-generation"));
     }).map(function (model) {
+      const id = typeof model.model_id === "string" ? model.model_id : model.name;
       return {
-        id: model.model_id,
-        name: model.name || model.model_id,
+        id: id,
+        name: model.display_name || model.name || id,
         description: model.description || "",
         pinned: Boolean(model.pinned),
         contextLength: Number.isFinite(model.context_length) ? model.context_length : null,
