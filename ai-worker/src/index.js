@@ -289,6 +289,31 @@ async function loadKnowledge() {
       title: "Gamma Linux Project Knowledge",
       url: "https://github.com/" + REPO + "/blob/main/ai/knowledge/gamma-project.md",
       raw: "https://raw.githubusercontent.com/" + REPO + "/main/ai/knowledge/gamma-project.md"
+    },
+    {
+      title: "Gamma Linux Build and ISO Test Guide",
+      url: "https://github.com/" + REPO + "/blob/main/scripts/08-test.sh",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/scripts/08-test.sh"
+    },
+    {
+      title: "Gamma Linux Package Selection and Installation",
+      url: "https://github.com/" + REPO + "/blob/main/scripts/02-install-packages.sh",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/scripts/02-install-packages.sh"
+    },
+    {
+      title: "Gamma Linux System Configuration",
+      url: "https://github.com/" + REPO + "/blob/main/scripts/04-configure.sh",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/scripts/04-configure.sh"
+    },
+    {
+      title: "Gamma AI Gateway Deployment and Configuration",
+      url: "https://github.com/" + REPO + "/blob/main/ai-worker/README.md",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/ai-worker/README.md"
+    },
+    {
+      title: "Gamma Linux English Documentation",
+      url: "https://github.com/" + REPO + "/blob/main/docs/en/index.html",
+      raw: "https://raw.githubusercontent.com/" + REPO + "/main/docs/en/index.html"
     }
   ];
 
@@ -337,37 +362,55 @@ function tokenize(value) {
 }
 
 function splitChunks(source) {
-  const paragraphs = source.content.split(/\n\s*\n/);
-  const chunks = [];
-  let current = "";
-  for (const paragraph of paragraphs) {
-    const next = current ? current + "\n\n" + paragraph : paragraph;
-    if (next.length > 1400 && current) {
-      chunks.push(current);
-      current = paragraph;
-    } else {
-      current = next;
-    }
-  }
-  if (current) chunks.push(current);
-  return chunks.map(function (content) {
+  const blocks = source.content
+    .replace(/\r/g, "")
+    .split(/(?=^#{1,4}\\s)/m)
+    .flatMap(function (section) {
+      const paragraphs = section.split(/\n\s*\n/);
+      const chunks = [];
+      let current = "";
+      for (const paragraph of paragraphs) {
+        const next = current ? current + "\n\n" + paragraph : paragraph;
+        if (next.length > 1800 && current) {
+          chunks.push(current);
+          current = paragraph;
+        } else {
+          current = next;
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    });
+  return blocks.map(function (content) {
     return { title: source.title, url: source.url, content: content };
   });
 }
 
 function retrieve(query, sources) {
   const terms = Array.from(new Set(tokenize(query)));
+  if (!terms.length) return { context: "", sources: [] };
   const chunks = sources.flatMap(splitChunks);
   const ranked = chunks.map(function (chunk) {
     const text = chunk.content.toLowerCase();
+    const titleTerms = tokenize(chunk.title);
     let score = 0;
+    let matched = 0;
     for (const term of terms) {
-      if (text.includes(term)) score += 1 + Math.min(3, (text.split(term).length - 1) * 0.25);
+      if (text.includes(term)) {
+        matched++;
+        const occurrences = text.split(term).length - 1;
+        score += 1.5 + Math.min(3, occurrences * 0.2);
+      }
+      if (titleTerms.includes(term)) score += 1.25;
     }
-    return { chunk: chunk, score: score };
-  }).filter(function (item) { return item.score > 0; })
-    .sort(function (a, b) { return b.score - a.score; })
-    .slice(0, 8);
+    // Reward coverage so one repeated word cannot dominate a relevant section.
+    score += matched / terms.length;
+    return { chunk: chunk, score: score, matched: matched };
+  }).filter(function (item) { return item.score > 0 && item.matched > 0; })
+    .sort(function (a, b) {
+      return b.score - a.score || b.matched - a.matched;
+    })
+    .slice(0, 10);
 
   const uniqueSources = [];
   const seen = new Set();
@@ -557,26 +600,29 @@ export default {
       }
       const requestedMode = payload.mode || "auto";
       const requestedProvider = payload.provider || "groq";
-      const requestedModel = typeof payload.model === "string" ? payload.model : "";
-      if (requestedModel &&
-          (!requestedModel.startsWith("@cf/") ||
-           requestedModel.split("/").length !== 3 ||
-           !requestedModel.split("/").every(function (part) { return /^[a-z0-9._-]+$/i.test(part); }))) {
-        return json({ error: "invalid_model" }, 400, origin, env);
-      }
-      if (requestedModel && requestedModel !== (env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it")) {
-        try {
-          const catalog = await listCloudflareChatModels(env);
-          if (!catalog.models.some(function (model) { return model.id === requestedModel; })) {
-            return json({ error: "model_not_in_text_generation_catalog" }, 400, origin, env);
-          }
-        } catch (_) {
-          return json({ error: "model_catalog_unavailable" }, 503, origin, env);
+      // The model field belongs exclusively to Cloudflare Workers AI.
+      // Other providers must never be blocked by a stale Cloudflare model selection.
+      const requestedModel = typeof payload.model === "string" ? payload.model.trim() : "";
+      async function validateCloudflareModel(model) {
+        if (!model) return;
+        const parts = model.split("/");
+        if (!model.startsWith("@cf/") || parts.length < 3 || parts.length > 6 ||
+            !parts.every(function (part) { return /^[a-z0-9._-]+$/i.test(part); })) {
+          throw new Error("invalid_model");
+        }
+        const defaultModel = env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it";
+        if (model === defaultModel) return;
+        const catalog = await listCloudflareChatModels(env);
+        if (!catalog.models.some(function (item) { return item.id === model; })) {
+          throw new Error("model_not_in_text_generation_catalog");
         }
       }
       const providers = {
         groq: function () { return callGroq(env, messages, systemText); },
-        cloudflare: function () { return callCloudflare(env, messages, systemText, requestedModel); },
+        cloudflare: async function () {
+          await validateCloudflareModel(requestedModel);
+          return callCloudflare(env, messages, systemText, requestedModel);
+        },
         gemini: function () { return callGemini(env, messages, systemText); }
       };
       const configured = {
@@ -614,7 +660,9 @@ export default {
             : String(error && error.message || "provider_error");
           providerAttempts.push({ provider: provider, status: reason });
           console.error("Gamma AI provider failed", provider, reason);
-          if (!isRetryableProviderError({ message: reason })) break;
+          const providerConfigurationError = provider === "cloudflare" &&
+            (reason === "invalid_model" || reason === "model_not_in_text_generation_catalog");
+          if (!isRetryableProviderError({ message: reason }) && !providerConfigurationError) break;
         }
       }
 
