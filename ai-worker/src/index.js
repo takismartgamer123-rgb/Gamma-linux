@@ -557,6 +557,16 @@ export default {
            !requestedModel.split("/").every(function (part) { return /^[a-z0-9._-]+$/i.test(part); }))) {
         return json({ error: "invalid_model" }, 400, origin, env);
       }
+      if (requestedModel && requestedModel !== (env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it")) {
+        try {
+          const catalog = await listCloudflareChatModels(env);
+          if (!catalog.models.some(function (model) { return model.id === requestedModel; })) {
+            return json({ error: "model_not_in_text_generation_catalog" }, 400, origin, env);
+          }
+        } catch (_) {
+          return json({ error: "model_catalog_unavailable" }, 503, origin, env);
+        }
+      }
       const providers = {
         groq: function () { return callGroq(env, messages, systemText); },
         cloudflare: function () { return callCloudflare(env, messages, systemText, requestedModel); },
