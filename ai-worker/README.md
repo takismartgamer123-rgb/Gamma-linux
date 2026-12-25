@@ -60,6 +60,27 @@ This is failover, not guaranteed 24/7 availability. Provider outages, account qu
 - Wrangler CLI (use `npx wrangler`).
 - At least one configured AI provider.
 
+## Isolated Workers AI smoke test
+
+This test runs the small `smoke-test.js` worker locally and connects only its AI binding to Cloudflare's remote Workers AI service. It does not deploy or change the production Worker, does not need the gateway KV namespace, and does not require a provider API key.
+
+From the repository root:
+
+~~~bash
+cd ai-worker
+npx wrangler dev --config wrangler.smoke.toml
+~~~
+
+Sign in to Cloudflare if Wrangler prompts you. In a second terminal, send one test prompt:
+
+~~~bash
+curl -sS http://127.0.0.1:8787/ \
+  -H 'Content-Type: application/json' \
+  --data '{"prompt":"Reply exactly: Gamma Workers AI is working."}'
+~~~
+
+A successful response has `"ok": true`, the model ID, and the generated reply. Stop the local server with Ctrl+C when finished. The inference request runs on Cloudflare and consumes Workers AI usage from the signed-in account; local development does not make inference free.
+
 ## 1. Configure provider order and models
 
 Edit `wrangler.toml`:
