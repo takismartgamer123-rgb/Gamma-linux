@@ -134,8 +134,10 @@
     document.getElementById("ai-provider-label").textContent = t("providerLabel");
     document.getElementById("ai-model-label").textContent = t("modelLabel");
     providerSelect.disabled = settings.mode === "auto";
-    modelRow.hidden = settings.provider !== "cloudflare";
-    modelSelect.disabled = settings.provider !== "cloudflare" || !modelCatalogReady;
+    const cloudflareRelevant = settings.mode === "auto" || settings.provider === "cloudflare";
+    modelRow.hidden = !cloudflareRelevant;
+    modelSelect.disabled = !cloudflareRelevant || !modelCatalogReady;
+    geminiWarning.textContent = t("geminiWarning");
     providerHelp.textContent = t(settings.mode === "auto" ? "autoHelp" :
       settings.mode === "manual" ? "manualHelp" : "fallbackHelp");
     geminiWarning.hidden = false;
@@ -362,7 +364,7 @@
           messages,
           mode: settings.mode,
           provider: settings.provider,
-          model: settings.provider === "cloudflare" ? settings.model : undefined
+          model: settings.model
         })
       });
       const data = await response.json();
