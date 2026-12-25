@@ -31,6 +31,8 @@ The `[ai]` binding in `wrangler.toml` exposes the native `env.AI` binding. No AP
 
 The default model is `@cf/google/gemma-4-26b-a4b-it`. Override it with `CLOUDFLARE_MODEL` if needed. Workers AI usage is subject to the account's current free allocation, quotas, and pricing; check the Cloudflare dashboard before enabling public traffic.
 
+The Gamma AI website can load the account's current text-generation model catalog through `GET /models`. Set `CLOUDFLARE_ACCOUNT_ID` in `wrangler.toml` and add a separate API token as the Worker secret `CLOUDFLARE_AI_CATALOG_TOKEN`. The token needs the `Workers AI Metadata Read` permission. It is used only by the Worker to list models; it is never sent to the browser. The catalog is cached at the edge for one hour and filtered to Workers AI text-generation models.
+
 ### Gemini (optional fallback)
 
 Add a Gemini API key as a Worker secret:
@@ -85,10 +87,13 @@ A successful response has `"ok": true`, the model ID, and the generated reply. S
 
 Edit `wrangler.toml`:
 
-- `AI_PROVIDER_ORDER`: provider priority.
+- `AI_PROVIDER_ORDER`: automatic provider priority. Gemini is always moved to the end of automatic fallback.
 - `GROQ_MODEL`: Groq model ID.
-- `CLOUDFLARE_MODEL`: Workers AI model ID.
+- `CLOUDFLARE_MODEL`: default Workers AI model ID.
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID for the model catalog.
 - `GEMINI_MODEL`: Gemini model ID.
+
+The chat UI supports three modes: Auto (Groq → Cloudflare → Gemini), Manual (only the selected provider), and Manual + fallback (selected provider first, then the automatic order). The Cloudflare model selector is populated from the live account catalog. Provider API errors that indicate invalid client requests (for example HTTP 400 or 401) are not retried against another provider; transient errors, rate limits, server errors, and empty replies may trigger fallback.
 
 Do not put API keys in `wrangler.toml`, frontend JavaScript, HTML, or Git.
 
@@ -117,6 +122,7 @@ Add only the keys for providers you intend to use:
 ~~~bash
 npx wrangler secret put GROQ_API_KEY
 npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put CLOUDFLARE_AI_CATALOG_TOKEN
 ~~~
 
 The Workers AI binding does not require a provider API key. Paste secrets only into Wrangler's secure prompt. Never commit them.
