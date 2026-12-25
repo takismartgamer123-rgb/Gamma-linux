@@ -113,7 +113,7 @@ async function listCloudflareChatModels(env) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request("https://gamma-ai-model-catalog.internal/workers-ai/text-generation");
+  const cacheKey = new Request("https://gamma-ai-model-catalog.internal/workers-ai/text-generation-v2");
   try {
     const cached = await cache.match(cacheKey);
     if (cached) return await cached.json();
