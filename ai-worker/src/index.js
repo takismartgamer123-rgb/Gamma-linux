@@ -54,9 +54,9 @@ async function callGroq(env, messages, systemText) {
   return { reply: reply, model: model };
 }
 
-async function callCloudflare(env, messages, systemText) {
+async function callCloudflare(env, messages, systemText, selectedModel) {
   if (!env.AI || typeof env.AI.run !== "function") throw new Error("not_configured");
-  const model = env.CLOUDFLARE_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const model = selectedModel || env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it";
   const result = await env.AI.run(model, {
     messages: toOpenAIMessages(messages, systemText),
     temperature: 0.25,
@@ -105,6 +105,94 @@ async function callGemini(env, messages, systemText) {
     lastError = "empty_response";
   }
   throw new Error(lastError);
+}
+
+async function listCloudflareChatModels(env) {
+  if (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_AI_CATALOG_TOKEN) {
+    throw new Error("models_catalog_not_configured");
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request("https://gamma-ai-model-catalog.internal/workers-ai/text-generation");
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) return await cached.json();
+  } catch (_) {}
+
+  const models = [];
+  for (let page = 1; page <= 10; page++) {
+    const query = new URLSearchParams({
+      task: "Text Generation",
+      per_page: "100",
+      page: String(page),
+      hide_experimental: "true"
+    });
+    const url = "https://api.cloudflare.com/client/v4/accounts/" +
+      encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID) + "/ai/models/search?" + query.toString();
+
+    let response;
+    try {
+      response = await fetch(url, {
+        headers: {
+          "Authorization": "Bearer " + env.CLOUDFLARE_AI_CATALOG_TOKEN,
+          "Accept": "application/json"
+        }
+      });
+    } catch (_) {
+      throw new Error("models_catalog_network_error");
+    }
+    if (!response.ok) throw new Error("models_catalog_http_" + response.status);
+
+    const payload = await response.json();
+    if (!payload || payload.success !== true || !Array.isArray(payload.result)) {
+      throw new Error("models_catalog_invalid_response");
+    }
+
+    const batch = payload.result.filter(function (model) {
+      const id = typeof model.model_id === "string" ? model.model_id : "";
+      const task = String(model.task || model.modality || "").toLowerCase();
+      return id.startsWith("@cf/") &&
+        (task.includes("text generation") || task.includes("text-generation"));
+    }).map(function (model) {
+      return {
+        id: model.model_id,
+        name: model.name || model.model_id,
+        description: model.description || "",
+        pinned: Boolean(model.pinned),
+        contextLength: Number.isFinite(model.context_length) ? model.context_length : null,
+        maxOutputTokens: Number.isFinite(model.max_output_tokens) ? model.max_output_tokens : null
+      };
+    });
+
+    models.push.apply(models, batch);
+    if (payload.result.length < 100) break;
+  }
+
+  const unique = Array.from(new Map(models.map(function (model) {
+    return [model.id, model];
+  })).values()).sort(function (a, b) {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  const result = {
+    provider: "cloudflare",
+    task: "text-generation",
+    models: unique,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    await cache.put(cacheKey, new Response(JSON.stringify(result), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" }
+    }));
+  } catch (_) {}
+  return result;
+}
+
+function isRetryableProviderError(error) {
+  const reason = String(error && error.message || error || "");
+  return reason === "empty_response" || reason === "network_error" ||
+    reason === "timeout" || /^http_(408|425|429|5\\d\\d)$/.test(reason);
 }
 
 function json(data, status, origin, env) {
@@ -339,11 +427,24 @@ export default {
       const ready = Boolean(Object.values(providers).some(Boolean) && env.RATE_LIMIT_KV);
       return json({
         service: "Gamma AI Gateway",
-        version: "0.2.0",
+        version: "0.3.0",
         providers: providers,
+        cloudflareModel: env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it",
         rateLimitConfigured: Boolean(env.RATE_LIMIT_KV),
         status: ready ? "ready" : "setup_required"
       }, 200, origin, env);
+    }
+
+    if (url.pathname === "/models" && request.method === "GET") {
+      if (!isAllowedOrigin(origin, env)) return json({ error: "origin_not_allowed" }, 403, origin, env);
+      try {
+        const catalog = await listCloudflareChatModels(env);
+        return json(catalog, 200, origin, env);
+      } catch (error) {
+        const reason = String(error && error.message || "models_catalog_unavailable");
+        const status = reason === "models_catalog_not_configured" ? 503 : 502;
+        return json({ error: reason }, status, origin, env);
+      }
     }
 
     if (url.pathname === "/analytics" && request.method === "GET") {
@@ -436,9 +537,20 @@ export default {
       const configuredOrder = typeof env.AI_PROVIDER_ORDER === "string"
         ? env.AI_PROVIDER_ORDER.split(",").map(function (name) { return name.trim().toLowerCase(); }).filter(Boolean)
         : ["groq", "cloudflare", "gemini"];
+      const defaultOrder = Array.from(new Set(configuredOrder.filter(function (name) {
+        return name !== "gemini";
+      }).concat(["gemini"])));
+      const requestedMode = ["auto", "manual", "fallback"].includes(payload.mode) ? payload.mode : "auto";
+      const requestedProvider = ["groq", "cloudflare", "gemini"].includes(payload.provider)
+        ? payload.provider : "groq";
+      const requestedModel = typeof payload.model === "string" ? payload.model : "";
+      if (requestedProvider === "cloudflare" && requestedModel &&
+          !/^@cf\\/[a-z0-9._-]+\\/[a-z0-9._-]+$/i.test(requestedModel)) {
+        return json({ error: "invalid_model" }, 400, origin, env);
+      }
       const providers = {
         groq: function () { return callGroq(env, messages, systemText); },
-        cloudflare: function () { return callCloudflare(env, messages, systemText); },
+        cloudflare: function () { return callCloudflare(env, messages, systemText, requestedModel); },
         gemini: function () { return callGemini(env, messages, systemText); }
       };
       const configured = {
@@ -448,23 +560,35 @@ export default {
       };
       const providerAttempts = [];
       let result = null;
+      let attemptOrder = defaultOrder;
+      if (requestedMode === "manual") {
+        attemptOrder = [requestedProvider];
+      } else if (requestedMode === "fallback") {
+        attemptOrder = [requestedProvider].concat(defaultOrder.filter(function (name) {
+          return name !== requestedProvider;
+        }));
+      }
 
-      for (const provider of Array.from(new Set(configuredOrder))) {
-        if (!providers[provider] || !configured[provider]) continue;
+      for (const provider of attemptOrder) {
+        if (!providers[provider] || !configured[provider]) {
+          providerAttempts.push({ provider: provider, status: "not_configured" });
+          continue;
+        }
         try {
           result = await providers[provider]();
-          if (result && result.reply) {
+          if (result && typeof result.reply === "string" && result.reply.trim()) {
             result.provider = provider;
             break;
           }
+          result = null;
           providerAttempts.push({ provider: provider, status: "empty_response" });
         } catch (error) {
-          const reason = String(error && error.message || "provider_error");
-          providerAttempts.push({
-            provider: provider,
-            status: reason === "not_configured" ? "not_configured" : reason
-          });
+          const reason = error && error.name === "TypeError"
+            ? "network_error"
+            : String(error && error.message || "provider_error");
+          providerAttempts.push({ provider: provider, status: reason });
           console.error("Gamma AI provider failed", provider, reason);
+          if (!isRetryableProviderError({ message: reason })) break;
         }
       }
 
