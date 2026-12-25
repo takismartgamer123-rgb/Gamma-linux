@@ -27,7 +27,7 @@
   const translations = {
     en: {
       subtitle: "A practical assistant for Linux and Gamma Linux.",
-      quickLabel: "Try asking",
+      quickLabel: "Try asking", promptPackages: "Package troubleshooting", promptMoksha: "Moksha desktop", promptLegacy: "Old PC performance",
       modeLabel: "Provider mode", providerLabel: "Preferred provider", modelLabel: "Cloudflare model",
       modeAuto: "Auto · recommended", modeManual: "Manual · selected only", modeFallback: "Manual + fallback",
       autoHelp: "Auto order: Groq → Cloudflare → Gemini.", manualHelp: "Only the selected provider will be used.",
@@ -49,7 +49,7 @@
     },
     fr: {
       subtitle: "Un assistant pratique pour Linux et Gamma Linux.",
-      quickLabel: "Essayez une question",
+      quickLabel: "Essayez une question", promptPackages: "Dépannage des paquets", promptMoksha: "Bureau Moksha", promptLegacy: "Performances des vieux PC",
       modeLabel: "Mode du fournisseur", providerLabel: "Fournisseur préféré", modelLabel: "Modèle Cloudflare",
       modeAuto: "Auto · recommandé", modeManual: "Manuel · sélection uniquement", modeFallback: "Manuel + secours",
       autoHelp: "Ordre automatique : Groq → Cloudflare → Gemini.", manualHelp: "Seul le fournisseur sélectionné sera utilisé.",
@@ -71,7 +71,7 @@
     },
     ar: {
       subtitle: "مساعد عملي لنظام Linux وGamma Linux.",
-      quickLabel: "جرّب أن تسأل",
+      quickLabel: "جرّب أن تسأل", promptPackages: "حل مشاكل الحزم", promptMoksha: "سطح مكتب Moksha", promptLegacy: "تحسين الحواسيب القديمة",
       modeLabel: "وضع المزوّد", providerLabel: "المزوّد المفضّل", modelLabel: "نموذج Cloudflare",
       modeAuto: "تلقائي · موصى به", modeManual: "يدوي · المزوّد المختار فقط", modeFallback: "يدوي + احتياطي",
       autoHelp: "الترتيب التلقائي: Groq ← Cloudflare ← Gemini.", manualHelp: "سيُستخدم المزوّد الذي اخترته فقط.",
@@ -116,6 +116,7 @@
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.getElementById("ai-subtitle").textContent = t("subtitle");
     document.getElementById("ai-quick-label").textContent = t("quickLabel");
+    document.querySelectorAll("[data-ai-prompt-key]").forEach(button => { button.textContent = t(button.dataset.aiPromptKey); });
     document.getElementById("ai-heading").textContent = t("heading");
     document.getElementById("ai-brand-subtitle").textContent = t("brandSubtitle");
     document.getElementById("ai-back-link").textContent = t("back");
