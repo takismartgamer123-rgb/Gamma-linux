@@ -542,9 +542,14 @@ export default {
       const defaultOrder = Array.from(new Set(configuredOrder.filter(function (name) {
         return name !== "gemini";
       }).concat(["gemini"])));
-      const requestedMode = ["auto", "manual", "fallback"].includes(payload.mode) ? payload.mode : "auto";
-      const requestedProvider = ["groq", "cloudflare", "gemini"].includes(payload.provider)
-        ? payload.provider : "groq";
+      if (payload.mode !== undefined && !["auto", "manual", "fallback"].includes(payload.mode)) {
+        return json({ error: "invalid_provider_mode" }, 400, origin, env);
+      }
+      if (payload.provider !== undefined && !["groq", "cloudflare", "gemini"].includes(payload.provider)) {
+        return json({ error: "invalid_provider" }, 400, origin, env);
+      }
+      const requestedMode = payload.mode || "auto";
+      const requestedProvider = payload.provider || "groq";
       const requestedModel = typeof payload.model === "string" ? payload.model : "";
       if (requestedModel &&
           (!requestedModel.startsWith("@cf/") ||
