@@ -27,6 +27,7 @@
   const translations = {
     en: {
       subtitle: "A practical assistant for Linux and Gamma Linux.",
+      quickLabel: "Try asking",
       modeLabel: "Provider mode", providerLabel: "Preferred provider", modelLabel: "Cloudflare model",
       modeAuto: "Auto · recommended", modeManual: "Manual · selected only", modeFallback: "Manual + fallback",
       autoHelp: "Auto order: Groq → Cloudflare → Gemini.", manualHelp: "Only the selected provider will be used.",
@@ -34,7 +35,7 @@
       catalogLoading: "Loading available models…", catalogUnavailable: "Model catalog unavailable — using the configured default.",
       geminiWarning: "⚠️ Gemini is unstable. Your answer may arrive in 5 seconds, 5 minutes, or approximately one geological era. Please bring snacks and patience.",
       providerResult: "Provider",
-      heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.2", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
+      heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.4", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
       notice: "Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.",
       checking: "Checking service…", ready: "AI service ready", setup: "AI service not configured yet",
       offline: "AI service unavailable", placeholder: "Ask about Linux, Debian, Moksha, packages or troubleshooting…",
@@ -48,6 +49,7 @@
     },
     fr: {
       subtitle: "Un assistant pratique pour Linux et Gamma Linux.",
+      quickLabel: "Essayez une question",
       modeLabel: "Mode du fournisseur", providerLabel: "Fournisseur préféré", modelLabel: "Modèle Cloudflare",
       modeAuto: "Auto · recommandé", modeManual: "Manuel · sélection uniquement", modeFallback: "Manuel + secours",
       autoHelp: "Ordre automatique : Groq → Cloudflare → Gemini.", manualHelp: "Seul le fournisseur sélectionné sera utilisé.",
@@ -55,7 +57,7 @@
       catalogLoading: "Chargement des modèles disponibles…", catalogUnavailable: "Catalogue indisponible — modèle par défaut utilisé.",
       geminiWarning: "⚠️ Gemini est instable. La réponse peut arriver en 5 secondes, 5 minutes ou environ une ère géologique. Prévoyez des snacks et beaucoup de patience.",
       providerResult: "Fournisseur",
-      heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.2", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
+      heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.4", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
       notice: "Conseils uniquement : Gamma AI ne peut pas exécuter de commandes sur votre ordinateur. Vérifiez les commandes avant de les utiliser. Ne partagez pas de mots de passe ni de clés API.",
       checking: "Vérification du service…", ready: "Service IA disponible", setup: "Service IA non configuré",
       offline: "Service IA indisponible", placeholder: "Posez une question sur Linux, Debian, Moksha, les paquets ou le dépannage…",
@@ -69,6 +71,7 @@
     },
     ar: {
       subtitle: "مساعد عملي لنظام Linux وGamma Linux.",
+      quickLabel: "جرّب أن تسأل",
       modeLabel: "وضع المزوّد", providerLabel: "المزوّد المفضّل", modelLabel: "نموذج Cloudflare",
       modeAuto: "تلقائي · موصى به", modeManual: "يدوي · المزوّد المختار فقط", modeFallback: "يدوي + احتياطي",
       autoHelp: "الترتيب التلقائي: Groq ← Cloudflare ← Gemini.", manualHelp: "سيُستخدم المزوّد الذي اخترته فقط.",
@@ -76,7 +79,7 @@
       catalogLoading: "جارٍ تحميل النماذج المتاحة…", catalogUnavailable: "قائمة النماذج غير متاحة — سيتم استخدام النموذج الافتراضي.",
       geminiWarning: "⚠️ Gemini غير مستقر. قد تصلك الإجابة بعد 5 ثوانٍ أو 5 دقائق أو حقبة جيولوجية كاملة. أحضر بعض الوجبات والكثير من الصبر.",
       providerResult: "المزوّد",
-      heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.2", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
+      heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.4", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
       notice: "للتوجيه فقط: لا يستطيع Gamma AI تنفيذ الأوامر على حاسوبك. راجع الأوامر قبل استعمالها. لا تشارك كلمات المرور أو مفاتيح API.",
       checking: "جارٍ فحص الخدمة…", ready: "خدمة الذكاء الاصطناعي جاهزة", setup: "الخدمة غير مهيأة بعد",
       offline: "الخدمة غير متاحة", placeholder: "اسأل عن Linux أو Debian أو Moksha أو الحزم أو حل المشاكل…",
@@ -112,6 +115,7 @@
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.getElementById("ai-subtitle").textContent = t("subtitle");
+    document.getElementById("ai-quick-label").textContent = t("quickLabel");
     document.getElementById("ai-heading").textContent = t("heading");
     document.getElementById("ai-brand-subtitle").textContent = t("brandSubtitle");
     document.getElementById("ai-back-link").textContent = t("back");
@@ -421,6 +425,13 @@
       event.preventDefault();
       form.requestSubmit();
     }
+  });
+  document.querySelectorAll("[data-ai-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      input.value = button.dataset.aiPrompt || "";
+      input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   });
   langButtons.forEach(button => button.addEventListener("click", () => applyLanguage(button.dataset.aiLang)));
   applyLanguage(language);
