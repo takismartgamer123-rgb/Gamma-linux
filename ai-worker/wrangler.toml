@@ -21,12 +21,14 @@ GEMINI_MODEL = "SET_YOUR_GEMINI_MODEL"
 # Optional local development only. Keep false in production.
 ALLOW_LOCAL_DEV = "false"
 
-# Required before /chat accepts requests.
-# Create a KV namespace, then uncomment and fill in the binding below.
-#
-# [[kv_namespaces]]
-# binding = "RATE_LIMIT_KV"
-# id = "YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
+# Strong per-IP rate limiting with a SQLite-backed Durable Object.
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "GammaRateLimiter"
+
+[exports.GammaRateLimiter]
+type = "durable-object"
+storage = "sqlite"
 
 # Workers AI binding. Usage is subject to the Workers AI account quota and pricing.
 [ai]
