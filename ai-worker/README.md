@@ -176,10 +176,10 @@ Edit `ai/config.js` and set `endpoint` to the deployed Worker base URL, without 
 ## Security and privacy notes
 
 - Production CORS accepts only `https://gamma-linux.is-local.org`.
-- Keep the KV rate-limit binding configured before enabling public traffic.
+- Keep the `RATE_LIMITER` Durable Object binding configured before enabling public traffic.
 - Provider API keys are only read by the Worker.
 - Chat history is kept only in the browser tab memory and is cleared on refresh or when the page is closed.
-- A SHA-256 hash derived from the client IP is stored in the rate-limit KV for up to 10 minutes; chat text is not stored there.
+- A SHA-256 hash derived from the client IP identifies a rate-limiter Durable Object; chat text is not stored in its storage.
 - Each provider has its own data handling, retention, and privacy terms. Review them before routing public user prompts to that provider.
 - Do not send passwords, private keys, or sensitive personal data.
 - The assistant provides guidance only. It cannot execute commands on a user's computer.
