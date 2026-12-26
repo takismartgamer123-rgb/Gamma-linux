@@ -3,8 +3,8 @@ const ALLOWED_ORIGINS = new Set(["https://gamma-linux.is-local.org"]);
 const MAX_BODY_BYTES = 20000;
 const MAX_HISTORY = 12;
 const MAX_MESSAGE_CHARS = 4000;
-const RATE_WINDOW_SECONDS = 600;
-const RATE_LIMIT = 10;
+const RATE_LIMIT_PER_MINUTE = 5;
+const RATE_LIMIT_PER_HOUR = 60;
 
 const SYSTEM_PROMPT = [
   "You are Gamma AI, the public Linux assistant for Gamma Linux.",
@@ -430,34 +430,59 @@ function retrieve(query, sources) {
 }
 
 async function enforceRateLimit(request, env) {
-  if (!env.RATE_LIMIT_KV) return { allowed: false, reason: "rate_limit_not_configured" };
+  if (!env.RATE_LIMITER) return { allowed: false, reason: "rate_limit_not_configured" };
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const ipHash = Array.from(new Uint8Array(digest)).map(function (byte) {
     return byte.toString(16).padStart(2, "0");
   }).join("");
-  const key = "chat:" + ipHash;
-  const now = Math.floor(Date.now() / 1000);
-  let record = null;
-  try { record = await env.RATE_LIMIT_KV.get(key, "json"); } catch (_) {}
-  if (!record || !record.startedAt || now - record.startedAt >= RATE_WINDOW_SECONDS) {
-    await env.RATE_LIMIT_KV.put(key, JSON.stringify({ startedAt: now, count: 1 }), {
-      expirationTtl: RATE_WINDOW_SECONDS
+  const id = env.RATE_LIMITER.idFromName(ipHash);
+  const stub = env.RATE_LIMITER.get(id);
+  const response = await stub.fetch("https://rate-limit.internal/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ now: Date.now() })
+  });
+  if (!response.ok) throw new Error("rate_limiter_unavailable");
+  return await response.json();
+}
+
+export class GammaRateLimiter extends DurableObject {
+  async fetch(request) {
+    if (request.method !== "POST") return new Response("Not found", { status: 404 });
+    const body = await request.json();
+    const now = Number(body && body.now);
+    if (!Number.isFinite(now)) return Response.json({ allowed: false, reason: "invalid_rate_check" }, { status: 400 });
+
+    const minuteWindow = Math.floor(now / 60000);
+    const hourWindow = Math.floor(now / 3600000);
+    const result = await this.ctx.storage.transaction(async function (txn) {
+      const minuteRecord = await txn.get("minute");
+      const hourRecord = await txn.get("hour");
+      const minuteCount = minuteRecord && minuteRecord.window === minuteWindow ? minuteRecord.count : 0;
+      const hourCount = hourRecord && hourRecord.window === hourWindow ? hourRecord.count : 0;
+
+      const retryValues = [];
+      if (minuteCount >= RATE_LIMIT_PER_MINUTE) {
+        retryValues.push(60000 - (now % 60000));
+      }
+      if (hourCount >= RATE_LIMIT_PER_HOUR) {
+        retryValues.push(3600000 - (now % 3600000));
+      }
+      if (retryValues.length) {
+        return {
+          allowed: false,
+          reason: "rate_limited",
+          retryAfter: Math.max(1, Math.ceil(Math.max.apply(null, retryValues) / 1000))
+        };
+      }
+
+      await txn.put("minute", { window: minuteWindow, count: minuteCount + 1 });
+      await txn.put("hour", { window: hourWindow, count: hourCount + 1 });
+      return { allowed: true };
     });
-    return { allowed: true };
+    return Response.json(result);
   }
-  if (record.count >= RATE_LIMIT) {
-    return {
-      allowed: false,
-      reason: "rate_limited",
-      retryAfter: Math.max(1, RATE_WINDOW_SECONDS - (now - record.startedAt))
-    };
-  }
-  await env.RATE_LIMIT_KV.put(key, JSON.stringify({
-    startedAt: record.startedAt,
-    count: record.count + 1
-  }), { expirationTtl: Math.max(1, RATE_WINDOW_SECONDS - (now - record.startedAt)) });
-  return { allowed: true };
 }
 
 export default {
@@ -476,13 +501,14 @@ export default {
         cloudflare: Boolean(env.AI && typeof env.AI.run === "function"),
         gemini: Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL && !env.GEMINI_MODEL.startsWith("SET_"))
       };
-      const ready = Boolean(Object.values(providers).some(Boolean) && env.RATE_LIMIT_KV);
+      const ready = Boolean(Object.values(providers).some(Boolean) && env.RATE_LIMITER);
       return json({
         service: "Gamma AI Gateway",
         version: "0.3.0",
         providers: providers,
         cloudflareModel: env.CLOUDFLARE_MODEL || "@cf/google/gemma-4-26b-a4b-it",
-        rateLimitConfigured: Boolean(env.RATE_LIMIT_KV),
+        rateLimitConfigured: Boolean(env.RATE_LIMITER),
+        rateLimitPolicy: { perMinute: RATE_LIMIT_PER_MINUTE, perHour: RATE_LIMIT_PER_HOUR },
         status: ready ? "ready" : "setup_required"
       }, 200, origin, env);
     }
@@ -529,7 +555,7 @@ export default {
     const hasProvider = Boolean(env.GROQ_API_KEY ||
       (env.AI && typeof env.AI.run === "function") ||
       (env.GEMINI_API_KEY && env.GEMINI_MODEL && !env.GEMINI_MODEL.startsWith("SET_")));
-    if (!hasProvider || !env.RATE_LIMIT_KV) {
+    if (!hasProvider || !env.RATE_LIMITER) {
       return json({
         error: "service_not_configured",
         message: "The Gamma AI service is not fully configured yet."
@@ -538,18 +564,6 @@ export default {
 
     const contentLength = Number(request.headers.get("Content-Length") || 0);
     if (contentLength > MAX_BODY_BYTES) return json({ error: "request_too_large" }, 413, origin, env);
-
-    const rate = await enforceRateLimit(request, env);
-    if (!rate.allowed) {
-      const response = json({
-        error: rate.reason,
-        message: rate.reason === "rate_limited"
-          ? "Rate limit reached. Please wait before trying again."
-          : "Rate limiting is not configured."
-      }, rate.reason === "rate_limited" ? 429 : 503, origin, env);
-      if (rate.retryAfter) response.headers.set("Retry-After", String(rate.retryAfter));
-      return response;
-    }
 
     let payload;
     try {
@@ -577,6 +591,33 @@ export default {
       return json({ error: "last_message_must_be_user" }, 400, origin, env);
     }
 
+    if (payload.mode !== undefined && !["auto", "manual", "fallback"].includes(payload.mode)) {
+      return json({ error: "invalid_provider_mode" }, 400, origin, env);
+    }
+    if (payload.provider !== undefined && !["groq", "cloudflare", "gemini"].includes(payload.provider)) {
+      return json({ error: "invalid_provider" }, 400, origin, env);
+    }
+
+    let rate;
+    try {
+      rate = await enforceRateLimit(request, env);
+    } catch (_) {
+      return json({
+        error: "rate_limiter_unavailable",
+        message: "The request limiter is temporarily unavailable. Please try again shortly."
+      }, 503, origin, env);
+    }
+    if (!rate.allowed) {
+      const response = json({
+        error: rate.reason,
+        message: rate.reason === "rate_limited"
+          ? "Rate limit reached. Please wait before trying again."
+          : "Rate limiting is not configured."
+      }, rate.reason === "rate_limited" ? 429 : 503, origin, env);
+      if (rate.retryAfter) response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
+    }
+
     try {
       const retrievalQuery = messages.filter(function (message) { return message.role === "user"; })
         .slice(-3).map(function (message) { return message.parts[0].text; }).join("\n");
@@ -596,12 +637,6 @@ export default {
       const defaultOrder = Array.from(new Set(configuredOrder.filter(function (name) {
         return name !== "gemini";
       }).concat(["gemini"])));
-      if (payload.mode !== undefined && !["auto", "manual", "fallback"].includes(payload.mode)) {
-        return json({ error: "invalid_provider_mode" }, 400, origin, env);
-      }
-      if (payload.provider !== undefined && !["groq", "cloudflare", "gemini"].includes(payload.provider)) {
-        return json({ error: "invalid_provider" }, 400, origin, env);
-      }
       const requestedMode = payload.mode || "auto";
       const requestedProvider = payload.provider || "groq";
       // The model field belongs exclusively to Cloudflare Workers AI.
