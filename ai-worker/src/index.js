@@ -483,7 +483,14 @@ export class GammaRateLimiter extends DurableObject {
       await txn.put("hour", { window: hourWindow, count: hourCount + 1 });
       return { allowed: true };
     });
+    if (result.allowed) {
+      await this.ctx.storage.setAlarm(Date.now() + 3600000);
+    }
     return Response.json(result);
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
   }
 }
 
