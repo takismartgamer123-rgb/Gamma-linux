@@ -1,3 +1,5 @@
+import { DurableObject } from "cloudflare:workers";
+
 const REPO = "takismartgamer123-rgb/Gamma-linux";
 const ALLOWED_ORIGINS = new Set(["https://gamma-linux.is-local.org"]);
 const MAX_BODY_BYTES = 20000;
