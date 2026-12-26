@@ -97,24 +97,28 @@ The chat UI supports three modes: Auto (Groq → Cloudflare → Gemini), Manual 
 
 Do not put API keys in `wrangler.toml`, frontend JavaScript, HTML, or Git.
 
-## 2. Create the rate-limit KV namespace
+## 2. Configure the rate limiter
 
-From this directory:
+The Worker uses a SQLite-backed Durable Object named `GammaRateLimiter`. Its `RATE_LIMITER` binding and first migration are declared in `wrangler.toml`.
+
+For Termux, deploy directly through the Cloudflare API without Wrangler:
 
 ~~~bash
-npx wrangler kv namespace create RATE_LIMIT_KV
+cd ai-worker
+export ACCOUNT_ID="YOUR_CLOUDFLARE_ACCOUNT_ID"
+export API_TOKEN="YOUR_WORKERS_SCRIPTS_READ_WRITE_TOKEN"
+bash deploy-api.sh
 ~~~
 
-Copy the returned namespace ID into `wrangler.toml`, then uncomment:
+The script reads the current Worker settings first, preserves existing non-secret bindings and all secret bindings, adds the Durable Object binding, and applies the SQLite migration only on first deployment. It then checks `/health` and `/models`. Do not paste API tokens into chat or commit them.
 
-~~~toml
-[[kv_namespaces]]
-binding = "RATE_LIMIT_KV"
-id = "YOUR_CLOUDFLARE_KV_NAMESPACE_ID"
-~~~
+The current policy is:
+- 5 valid chat requests per IP per minute.
+- 60 valid chat requests per IP per hour.
+- Invalid JSON, invalid message shapes, and invalid provider modes are rejected before consuming quota.
+- HTTP 429 responses include `Retry-After`.
 
-The `/chat` endpoint deliberately stays disabled until this binding exists. The current limit is 10 requests per IP per 10 minutes. KV read/modify/write rate limiting is approximate under simultaneous requests; it is an abuse barrier, not an authentication system.
-
+Durable Objects serialize access to their own storage, and the limiter updates both counters in one storage transaction. This avoids the KV read/modify/write race in the previous implementation. The IP is SHA-256 hashed before it is used as the Durable Object name. Users sharing one public IP may share the same quota; this is an abuse-control mechanism, not user authentication.
 ## 3. Add provider secrets
 
 Add only the keys for providers you intend to use:
