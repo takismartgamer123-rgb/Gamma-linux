@@ -26,9 +26,9 @@ ALLOW_LOCAL_DEV = "false"
 name = "RATE_LIMITER"
 class_name = "GammaRateLimiter"
 
-[[migrations]]
-tag = "gamma-rate-limiter-v1"
-new_sqlite_classes = ["GammaRateLimiter"]
+[exports.GammaRateLimiter]
+type = "durable-object"
+storage = "sqlite"
 
 # Workers AI binding. Usage is subject to the Workers AI account quota and pricing.
 [ai]
