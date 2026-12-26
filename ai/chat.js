@@ -390,7 +390,22 @@
     send.disabled = true;
     send.textContent = "…";
     setStatus("working", "");
-    const messages = history.slice(-10).concat([{ role: "user", content: question }]);
+    // Match Worker limits: at most 12 messages, 4,000 chars per message,
+    // and keep the serialized request comfortably below MAX_BODY_BYTES (20 KB).
+    const MAX_HISTORY_MESSAGES = 12;
+    const MAX_MESSAGE_CHARS = 4000;
+    const MAX_HISTORY_CHARS = 14000;
+    const recentHistory = [];
+    let historyChars = 0;
+    for (const item of history.slice(-11).reverse()) {
+      if (!item || !["user", "model"].includes(item.role) || typeof item.content !== "string") continue;
+      const content = item.content.slice(0, MAX_MESSAGE_CHARS);
+      if (!content || historyChars + content.length > MAX_HISTORY_CHARS) continue;
+      recentHistory.unshift({ role: item.role, content });
+      historyChars += content.length;
+    }
+    const messages = recentHistory.concat([{ role: "user", content: question.slice(0, MAX_MESSAGE_CHARS) }])
+      .slice(-MAX_HISTORY_MESSAGES);
     const requestStartedAt = Date.now();
     let responseStatus = null;
     try {
@@ -408,10 +423,12 @@
       const data = await response.json();
       if (!response.ok) {
         if (response.status === 429) throw new Error(t("rate"));
-        throw new Error(data.message || t("requestFailed"));
+        throw new Error(data.message || data.error || t("requestFailed"));
       }
       if (!data.reply || typeof data.reply !== "string") throw new Error(t("requestFailed"));
-      history = messages.concat([{ role: "model", content: data.reply }]).slice(-10);
+      // The Worker rejects any individual history item longer than 4,000 chars.
+      history = messages.concat([{ role: "model", content: data.reply.slice(0, MAX_MESSAGE_CHARS) }])
+        .slice(-(MAX_HISTORY_MESSAGES - 1));
       addMessage("assistant", data.reply, data.sources);
       const used = data.provider ? data.provider + (data.model ? " · " + data.model : "") : "";
       if (used) {
@@ -435,8 +452,8 @@
         httpStatus: responseStatus
       });
       input.value = question;
-      if (responseStatus === 429) {
-        showError(errorMessage + " [HTTP 429]");
+      if (responseStatus === 429 || (responseStatus !== null && responseStatus >= 400 && responseStatus < 500)) {
+        showError(errorMessage + " [HTTP " + responseStatus + "]");
         setStatus("ready", "ready");
       } else {
         showError(errorMessage + " [" + errorName + "; " + diagnostic + "; " + elapsedMs + "ms]");
