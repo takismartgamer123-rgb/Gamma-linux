@@ -34,7 +34,7 @@
       fallbackHelp: "Try your selected provider first, then the remaining providers. Gemini stays last in automatic fallback.",
       catalogLoading: "Loading available models…", catalogUnavailable: "Model catalog unavailable — using the configured default.",
       geminiWarning: "⚠️ Gemini is unstable. Your answer may arrive in 5 seconds, 5 minutes, or approximately one geological era. Please bring snacks and patience.",
-      providerResult: "Provider",
+      providerResult: "Provider", ratePolicy: "Rate limit: 5 requests/minute · 60/hour. Invalid requests do not count.",
       heading: "Your Linux companion.", brandSubtitle: "Linux Knowledge Assistant · v0.4", back: "← Gamma Linux", footer: "Gamma AI is an experimental assistant. Verify important commands and consult the Gamma Linux source.",
       notice: "Guidance only: Gamma AI cannot run commands on your computer. Review commands before using them. Do not share passwords or API keys.",
       checking: "Checking service…", ready: "AI service ready", setup: "AI service not configured yet",
@@ -56,7 +56,7 @@
       fallbackHelp: "Essayer d’abord le fournisseur choisi, puis les autres. Gemini reste le dernier recours automatique.",
       catalogLoading: "Chargement des modèles disponibles…", catalogUnavailable: "Catalogue indisponible — modèle par défaut utilisé.",
       geminiWarning: "⚠️ Gemini est instable. La réponse peut arriver en 5 secondes, 5 minutes ou environ une ère géologique. Prévoyez des snacks et beaucoup de patience.",
-      providerResult: "Fournisseur",
+      providerResult: "Fournisseur", ratePolicy: "Limite : 5 requêtes/minute · 60/heure. Les requêtes invalides ne sont pas comptées.",
       heading: "Votre compagnon Linux.", brandSubtitle: "Assistant de connaissances Linux · v0.4", back: "← Gamma Linux", footer: "Gamma AI est un assistant expérimental. Vérifiez les commandes importantes et consultez le code source de Gamma Linux.",
       notice: "Conseils uniquement : Gamma AI ne peut pas exécuter de commandes sur votre ordinateur. Vérifiez les commandes avant de les utiliser. Ne partagez pas de mots de passe ni de clés API.",
       checking: "Vérification du service…", ready: "Service IA disponible", setup: "Service IA non configuré",
@@ -78,7 +78,7 @@
       fallbackHelp: "جرّب المزوّد المختار أولاً ثم البقية. يبقى Gemini آخر حل في التحويل التلقائي.",
       catalogLoading: "جارٍ تحميل النماذج المتاحة…", catalogUnavailable: "قائمة النماذج غير متاحة — سيتم استخدام النموذج الافتراضي.",
       geminiWarning: "⚠️ Gemini غير مستقر. قد تصلك الإجابة بعد 5 ثوانٍ أو 5 دقائق أو حقبة جيولوجية كاملة. أحضر بعض الوجبات والكثير من الصبر.",
-      providerResult: "المزوّد",
+      providerResult: "المزوّد", ratePolicy: "حد الطلبات: 5 في الدقيقة · 60 في الساعة. الطلبات غير الصالحة لا تُحتسب.",
       heading: "رفيقك في عالم Linux.", brandSubtitle: "مساعد معرفة Linux · v0.4", back: "← Gamma Linux", footer: "Gamma AI مساعد تجريبي. تحقّق من الأوامر المهمة وراجع الشيفرة المصدرية لـ Gamma Linux.",
       notice: "للتوجيه فقط: لا يستطيع Gamma AI تنفيذ الأوامر على حاسوبك. راجع الأوامر قبل استعمالها. لا تشارك كلمات المرور أو مفاتيح API.",
       checking: "جارٍ فحص الخدمة…", ready: "خدمة الذكاء الاصطناعي جاهزة", setup: "الخدمة غير مهيأة بعد",
@@ -331,6 +331,18 @@
       const data = await response.json();
       if (response.ok && data.status === "ready") {
         cloudflareDefaultModel = data.cloudflareModel || cloudflareDefaultModel;
+        const policy = data.rateLimitPolicy || {};
+        const policyNode = document.getElementById("ai-rate-policy");
+        if (policyNode) {
+          policyNode.textContent = Number.isFinite(policy.perMinute) && Number.isFinite(policy.perHour)
+            ? (language === "ar"
+              ? "حد الطلبات: " + policy.perMinute + " في الدقيقة · " + policy.perHour + " في الساعة. الطلبات غير الصالحة لا تُحتسب."
+              : language === "fr"
+                ? "Limite : " + policy.perMinute + " requêtes/minute · " + policy.perHour + "/heure. Les requêtes invalides ne sont pas comptées."
+                : "Rate limit: " + policy.perMinute + " requests/minute · " + policy.perHour + "/hour. Invalid requests do not count.")
+            : t("ratePolicy");
+          policyNode.hidden = !data.rateLimitConfigured;
+        }
         Object.keys(providerDots).forEach(name => {
           const available = !!(data.providers && data.providers[name]);
           const dot = providerDots[name];
@@ -418,8 +430,14 @@
         elapsedMs,
         httpStatus: responseStatus
       });
-      showError(errorMessage + " [" + errorName + "; " + diagnostic + "; " + elapsedMs + "ms]");
-      setStatus("offline", "error");
+      input.value = question;
+      if (responseStatus === 429) {
+        showError(errorMessage + " [HTTP 429]");
+        setStatus("ready", "ready");
+      } else {
+        showError(errorMessage + " [" + errorName + "; " + diagnostic + "; " + elapsedMs + "ms]");
+        setStatus("offline", "error");
+      }
     } finally {
       busy = false;
       input.disabled = false;
