@@ -65,9 +65,14 @@ if ! jq -e 'any(.[]; .type == "ai" and .name == "AI")' <<< "$BINDINGS" >/dev/nul
 fi
 
 DO_EXISTS=false
-if jq -e 'any(.result.bindings[]?; .name == "RATE_LIMITER" and .type == "durable_object_namespace")' "$SETTINGS_FILE" >/dev/null; then
+if jq -e '.result.exports.GammaRateLimiter.type == "durable-object" and .result.exports.GammaRateLimiter.storage == "sqlite"' "$SETTINGS_FILE" >/dev/null; then
   DO_EXISTS=true
 fi
+
+EXPORTS="$(jq -c '
+  (.result.exports // {})
+  + {"GammaRateLimiter": {"type": "durable-object", "storage": "sqlite"}}
+' "$SETTINGS_FILE")"
 
 COMPAT_DATE="$(jq -r '.result.compatibility_date // empty | .[0:10]' "$SETTINGS_FILE")"
 COMPAT_DATE="${COMPAT_DATE:-$COMPATIBILITY_DATE}"
@@ -79,7 +84,7 @@ jq -n \
   --argjson bindings "$BINDINGS" \
   --arg compatibility_date "$COMPAT_DATE" \
   --argjson compatibility_flags "$COMPAT_FLAGS" \
-  --argjson do_exists "$DO_EXISTS" \
+  --argjson exports "$EXPORTS" \
   '{
     main_module: "index.js",
     compatibility_date: $compatibility_date,
@@ -89,14 +94,9 @@ jq -n \
       name: "RATE_LIMITER",
       class_name: "GammaRateLimiter"
     }]),
+    exports: $exports,
     keep_bindings: ["secret_text"]
-  }
-  + (if $do_exists then {} else {
-      migrations: {
-        new_tag: "gamma-rate-limiter-v1",
-        new_sqlite_classes: ["GammaRateLimiter"]
-      }
-    } end)' > "$METADATA_FILE"
+  }' > "$METADATA_FILE"
 
 # Preserve selected optional Worker settings when present.
 jq -s '.[0] as $meta | .[1].result as $current |
@@ -152,7 +152,7 @@ fi
 
 printf '\nGamma AI Gateway deployment and health check completed.\n'
 if [[ "$DO_EXISTS" == "false" ]]; then
-  printf 'First SQLite Durable Object migration was included.\n'
+  printf 'SQLite Durable Object namespace was declared for first-time provisioning.\n'
 else
-  printf 'Existing Durable Object namespace was reused; no migration was repeated.\n'
+  printf 'Existing SQLite Durable Object namespace was retained.\n'
 fi
