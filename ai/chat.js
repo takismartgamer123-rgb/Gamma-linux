@@ -375,6 +375,8 @@
     send.textContent = "…";
     setStatus("working", "");
     const messages = history.slice(-10).concat([{ role: "user", content: question }]);
+    const requestStartedAt = Date.now();
+    let responseStatus = null;
     try {
       const response = await fetch(endpoint + "/chat", {
         method: "POST",
@@ -386,6 +388,7 @@
           model: settings.model
         })
       });
+      responseStatus = response.status;
       const data = await response.json();
       if (!response.ok) {
         if (response.status === 429) throw new Error(t("rate"));
@@ -403,7 +406,19 @@
       }
       setStatus("ready", "ready");
     } catch (error) {
-      showError(error.message || t("requestFailed"));
+      const elapsedMs = Date.now() - requestStartedAt;
+      const errorName = error && error.name ? error.name : "Error";
+      const errorMessage = error && error.message ? error.message : t("requestFailed");
+      const diagnostic = responseStatus === null
+        ? "no HTTP response"
+        : "HTTP " + responseStatus + " received";
+      console.error("[Gamma AI] Chat request failed", {
+        name: errorName,
+        message: errorMessage,
+        elapsedMs,
+        httpStatus: responseStatus
+      });
+      showError(errorMessage + " [" + errorName + "; " + diagnostic + "; " + elapsedMs + "ms]");
       setStatus("offline", "error");
     } finally {
       busy = false;
