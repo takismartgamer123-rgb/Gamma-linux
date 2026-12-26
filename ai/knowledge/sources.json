@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-26",
+  "purpose": "Curated source registry for Gamma AI's general Linux knowledge and distribution-specific guidance.",
+  "selection_policy": {
+    "priority_order": [
+      "official_distribution_documentation",
+      "official_project_documentation",
+      "official_manual_or_upstream_documentation",
+      "official_project_wiki",
+      "community_reference"
+    ],
+    "rules": [
+      "Prefer documentation for the exact distribution and release reported by the user.",
+      "Use upstream documentation for shared tools and kernel behavior.",
+      "Treat community wikis as secondary references unless they are the project's official documentation.",
+      "Never assume commands, package managers, init systems, paths, defaults, or package names are portable across distributions.",
+      "Check publication or update dates for version-sensitive instructions.",
+      "Do not claim a source was consulted unless retrieval actually fetched it.",
+      "If sources disagree, explain the disagreement and prefer the current official documentation for the target system.",
+      "Store source metadata and links here; retrieve relevant pages on demand instead of copying entire websites into the repository."
+    ]
+  },
+  "sources": [
+    {
+      "id": "linux-kernel-docs",
+      "name": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "scope": ["kernel", "drivers", "filesystems", "networking", "admin"],
+      "kind": "upstream_official",
+      "priority": 1
+    },
+    {
+      "id": "gnu-coreutils",
+      "name": "GNU Coreutils Manual",
+      "url": "https://www.gnu.org/software/coreutils/manual/",
+      "scope": ["shell", "files", "permissions", "system_utilities"],
+      "kind": "upstream_official",
+      "priority": 1
+    },
+    {
+      "id": "gnu-bash",
+      "name": "GNU Bash Reference Manual",
+      "url": "https://www.gnu.org/software/bash/manual/",
+      "scope": ["bash", "shell", "scripting"],
+      "kind": "upstream_official",
+      "priority": 1
+    },
+    {
+      "id": "freedesktop",
+      "name": "freedesktop.org Specifications",
+      "url": "https://www.freedesktop.org/wiki/Specifications/",
+      "scope": ["desktop", "dbus", "xdg", "audio", "display"],
+      "kind": "upstream_official",
+      "priority": 1
+    },
+    {
+      "id": "systemd-docs",
+      "name": "systemd Documentation",
+      "url": "https://www.freedesktop.org/software/systemd/man/",
+      "scope": ["systemd", "services", "boot", "logging"],
+      "kind": "upstream_official",
+      "priority": 1
+    },
+    {
+      "id": "debian-docs",
+      "name": "Debian Documentation",
+      "url": "https://www.debian.org/doc/",
+      "scope": ["debian", "apt", "dpkg", "release", "installation"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "debian-handbook",
+      "name": "The Debian Administrator's Handbook",
+      "url": "https://debian-handbook.info/",
+      "scope": ["debian", "administration", "packages", "networking"],
+      "kind": "officially-maintained_reference",
+      "family": "debian",
+      "priority": 2
+    },
+    {
+      "id": "ubuntu-docs",
+      "name": "Ubuntu Documentation",
+      "url": "https://documentation.ubuntu.com/",
+      "scope": ["ubuntu", "apt", "snap", "server", "desktop"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "linux-mint-docs",
+      "name": "Linux Mint Documentation",
+      "url": "https://linuxmint.com/documentation.php",
+      "scope": ["linux_mint", "desktop", "installation"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "devuan-docs",
+      "name": "Devuan Documentation",
+      "url": "https://www.devuan.org/os/documentation",
+      "scope": ["devuan", "sysvinit", "openrc", "runit", "installation"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "kali-docs",
+      "name": "Kali Linux Documentation",
+      "url": "https://www.kali.org/docs/",
+      "scope": ["kali", "security_tools", "installation", "packages"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "mxlinux-docs",
+      "name": "MX Linux Documentation",
+      "url": "https://mxlinux.org/",
+      "scope": ["mx_linux", "system", "desktop", "antiX_tools"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "antix-docs",
+      "name": "antiX Linux Documentation",
+      "url": "https://antixlinux.com/",
+      "scope": ["antix", "sysvinit", "runit", "low_resource_systems"],
+      "kind": "distribution_official",
+      "family": "debian",
+      "priority": 1
+    },
+    {
+      "id": "arch-docs",
+      "name": "Arch Linux Official Documentation",
+      "url": "https://wiki.archlinux.org/",
+      "scope": ["arch", "pacman", "systemd", "rolling_release"],
+      "kind": "distribution_official_wiki",
+      "family": "arch",
+      "priority": 1
+    },
+    {
+      "id": "arch-packages",
+      "name": "Arch Linux Packages",
+      "url": "https://archlinux.org/packages/",
+      "scope": ["arch", "package_metadata", "package_versions"],
+      "kind": "distribution_official",
+      "family": "arch",
+      "priority": 1
+    },
+    {
+      "id": "manjaro-docs",
+      "name": "Manjaro Documentation",
+      "url": "https://wiki.manjaro.org/",
+      "scope": ["manjaro", "pacman", "system", "desktop"],
+      "kind": "distribution_official_wiki",
+      "family": "arch",
+      "priority": 1
+    },
+    {
+      "id": "fedora-docs",
+      "name": "Fedora Documentation",
+      "url": "https://docs.fedoraproject.org/",
+      "scope": ["fedora", "dnf", "rpm", "selinux", "systemd"],
+      "kind": "distribution_official",
+      "family": "fedora_rhel",
+      "priority": 1
+    },
+    {
+      "id": "redhat-docs",
+      "name": "Red Hat Product Documentation",
+      "url": "https://access.redhat.com/documentation/",
+      "scope": ["rhel", "dnf", "rpm", "selinux", "enterprise_linux"],
+      "kind": "distribution_official",
+      "family": "fedora_rhel",
+      "priority": 1
+    },
+    {
+      "id": "rocky-docs",
+      "name": "Rocky Linux Documentation",
+      "url": "https://docs.rockylinux.org/",
+      "scope": ["rocky_linux", "rhel_compatible", "dnf", "rpm"],
+      "kind": "distribution_official",
+      "family": "fedora_rhel",
+      "priority": 1
+    },
+    {
+      "id": "almalinux-docs",
+      "name": "AlmaLinux Documentation",
+      "url": "https://wiki.almalinux.org/",
+      "scope": ["almalinux", "rhel_compatible", "dnf", "rpm"],
+      "kind": "distribution_official",
+      "family": "fedora_rhel",
+      "priority": 1
+    },
+    {
+      "id": "centos-docs",
+      "name": "CentOS Documentation",
+      "url": "https://docs.centos.org/",
+      "scope": ["centos_stream", "rpm", "dnf"],
+      "kind": "distribution_official",
+      "family": "fedora_rhel",
+      "priority": 1
+    },
+    {
+      "id": "opensuse-docs",
+      "name": "openSUSE Documentation",
+      "url": "https://doc.opensuse.org/",
+      "scope": ["opensuse", "zypper", "rpm", "snapper"],
+      "kind": "distribution_official",
+      "family": "suse",
+      "priority": 1
+    },
+    {
+      "id": "alpine-handbook",
+      "name": "Alpine Linux Handbook",
+      "url": "https://docs.alpinelinux.org/",
+      "scope": ["alpine", "apk", "openrc", "musl"],
+      "kind": "distribution_official",
+      "family": "independent",
+      "priority": 1
+    },
+    {
+      "id": "void-handbook",
+      "name": "Void Linux Handbook",
+      "url": "https://docs.voidlinux.org/",
+      "scope": ["void", "xbps", "runit", "musl", "glibc"],
+      "kind": "distribution_official",
+      "family": "independent",
+      "priority": 1
+    },
+    {
+      "id": "gentoo-handbook",
+      "name": "Gentoo Handbook",
+      "url": "https://wiki.gentoo.org/wiki/Handbook:Main_Page",
+      "scope": ["gentoo", "portage", "openrc", "systemd", "kernel"],
+      "kind": "distribution_official_wiki",
+      "family": "independent",
+      "priority": 1
+    },
+    {
+      "id": "nixos-manual",
+      "name": "NixOS Manual",
+      "url": "https://nixos.org/manual/nixos/stable/",
+      "scope": ["nixos", "nix", "declarative_configuration", "system"],
+      "kind": "distribution_official",
+      "family": "independent",
+      "priority": 1
+    },
+    {
+      "id": "slackbook",
+      "name": "Slackware Linux Essentials",
+      "url": "https://slackbook.org/",
+      "scope": ["slackware", "pkgtools", "system_administration"],
+      "kind": "community_reference",
+      "family": "independent",
+      "priority": 2
+    },
+    {
+      "id": "arch-wiki-comparison",
+      "name": "ArchWiki: Arch compared to other distributions",
+      "url": "https://wiki.archlinux.org/title/Arch_compared_to_other_distributions",
+      "scope": ["distribution_comparison", "linux_concepts"],
+      "kind": "community_reference",
+      "family": "cross_distribution",
+      "priority": 3,
+      "caution": "Use for comparative context only; do not apply Arch-specific commands to other distributions."
+    }
+  ]
+}
