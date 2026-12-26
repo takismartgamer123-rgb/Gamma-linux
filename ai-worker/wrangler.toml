@@ -21,14 +21,14 @@ GEMINI_MODEL = "SET_YOUR_GEMINI_MODEL"
 # Optional local development only. Keep false in production.
 ALLOW_LOCAL_DEV = "false"
 
-# Strong per-IP rate limiting with a SQLite-backed Durable Object.
+# SQLite-backed Durable Object rate limiter.
 [[durable_objects.bindings]]
 name = "RATE_LIMITER"
 class_name = "GammaRateLimiter"
 
-[exports.GammaRateLimiter]
-type = "durable-object"
-storage = "sqlite"
+[[migrations]]
+tag = "gamma-rate-limiter-v1"
+new_sqlite_classes = ["GammaRateLimiter"]
 
 # Workers AI binding. Usage is subject to the Workers AI account quota and pricing.
 [ai]
