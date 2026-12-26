@@ -99,7 +99,7 @@ Do not put API keys in `wrangler.toml`, frontend JavaScript, HTML, or Git.
 
 ## 2. Configure the rate limiter
 
-The Worker uses a SQLite-backed Durable Object named `GammaRateLimiter`. Its `RATE_LIMITER` binding and first migration are declared in `wrangler.toml`.
+The Worker uses a SQLite-backed Durable Object named `GammaRateLimiter`. Its `RATE_LIMITER` binding and SQLite export are declared in `wrangler.toml`.
 
 For Termux, deploy directly through the Cloudflare API without Wrangler:
 
@@ -110,7 +110,7 @@ export API_TOKEN="YOUR_WORKERS_SCRIPTS_READ_WRITE_TOKEN"
 bash deploy-api.sh
 ~~~
 
-The script reads the current Worker settings first, preserves existing non-secret bindings and all secret bindings, adds the Durable Object binding, and applies the SQLite migration only on first deployment. It then checks `/health` and `/models`. Do not paste API tokens into chat or commit them.
+The script reads the current Worker settings first, preserves existing non-secret bindings and all secret bindings, adds the Durable Object binding and declarative SQLite export. Cloudflare provisions the namespace on first deployment. It then checks `/health` and `/models`. Do not paste API tokens into chat or commit them.
 
 The current policy is:
 - 5 valid chat requests per IP per minute.
