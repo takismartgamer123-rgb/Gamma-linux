@@ -260,3 +260,86 @@ html[dir="rtl"] .ai-provider-result { margin: -15px 45px 22px 0; }
 /* Gamma AI v0.5 — gateway rate policy */
 .ai-rate-policy { grid-column: 1 / -1; margin: -4px 0 0; padding: 8px 10px; border: 1px solid rgba(56,201,130,.18); border-radius: 9px; color: #a8d9bf; background: rgba(56,201,130,.045); font-size: .76rem; }
 .ai-rate-policy[hidden] { display: none; }
+
+/* Gamma AI v0.6 — desktop-consistent mobile layout */
+.ai-message-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid var(--ai-border);
+  border-radius: 12px;
+}
+.ai-message-text picture,
+.ai-message-text video,
+.ai-message-text iframe {
+  max-width: 100%;
+}
+.ai-message-text table {
+  max-width: 100%;
+}
+@media (max-width: 620px) {
+  .ai-topbar {
+    min-height: 58px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+  .ai-brand { gap: 7px; flex: 0 1 auto; }
+  .ai-mark { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; font-size: 18px; }
+  .ai-brand strong { font-size: .9rem; }
+  .ai-brand small { font-size: .64rem; white-space: nowrap; }
+  .ai-top-actions { width: auto; flex: 0 0 auto; gap: 4px; }
+  .ai-top-actions a, .ai-top-actions button {
+    padding: 5px 6px;
+    border-radius: 8px;
+    font-size: .7rem;
+    white-space: nowrap;
+  }
+  .ai-shell { width: calc(100% - 20px); margin: 16px auto 16px; }
+  .ai-heading { font-size: 1.35rem; }
+  .ai-subtitle { font-size: .88rem; margin-bottom: 10px; }
+  .ai-notice { font-size: .76rem; padding: 8px 10px; margin-bottom: 11px; }
+  .ai-quick-prompts { gap: 6px; margin-bottom: 11px; }
+  .ai-quick-label { width: 100%; }
+  .ai-quick-prompts button { font-size: .7rem; padding: 6px 8px; }
+  .ai-provider-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .ai-provider-row label { font-size: .7rem; }
+  .ai-provider-row select { min-height: 38px; padding: 7px 6px; font-size: .72rem; }
+  .ai-provider-help, .ai-gemini-warning, .ai-model-count,
+  .ai-rate-policy, .ai-provider-health { font-size: .68rem; }
+  .ai-provider-health { gap: 7px 10px; }
+  .ai-chat {
+    min-height: 440px;
+    max-height: 68svh;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .ai-message { gap: 8px; margin-bottom: 19px; }
+  .ai-avatar { flex-basis: 28px; width: 28px; height: 28px; }
+  .ai-message-content { max-width: none; }
+  .ai-message.user .ai-message-content { padding: 8px 10px; }
+  .ai-message-text { font-size: .9rem; line-height: 1.7; }
+  .ai-message-text h1 { font-size: 1.2rem; }
+  .ai-message-text h2 { font-size: 1.08rem; }
+  .ai-message-text h3 { font-size: .98rem; }
+  .ai-message-text table { font-size: .78rem; }
+  .ai-message-text th, .ai-message-text td { padding: 6px 8px; }
+  .ai-composer { bottom: 6px; margin-top: 9px; padding: 8px; gap: 7px; }
+  .ai-composer textarea { min-height: 46px; padding: 7px; font-size: .9rem; }
+  .ai-send { min-width: 44px; height: 42px; }
+  .ai-controls { flex-direction: row; align-items: center; font-size: .66rem; }
+  .ai-session-note { min-width: 0; }
+  .ai-footer { font-size: .68rem; }
+}
+@media (max-width: 360px) {
+  .ai-brand small { display: none; }
+  .ai-top-actions a, .ai-top-actions button { padding: 5px; font-size: .66rem; }
+  .ai-provider-panel { gap: 7px; padding: 8px; }
+}
