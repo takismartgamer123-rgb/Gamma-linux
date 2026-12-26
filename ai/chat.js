@@ -98,6 +98,7 @@
   let cloudflareModels = [];
   let cloudflareDefaultModel = "@cf/google/gemma-4-26b-a4b-it";
   let modelCatalogReady = false;
+  let activeRatePolicy = null;
   let settings = { mode: "auto", provider: "groq", model: cloudflareDefaultModel };
   try {
     const saved = JSON.parse(localStorage.getItem("gamma-ai-provider-settings") || "null");
@@ -126,6 +127,14 @@
     send.setAttribute("aria-label", t("send"));
     clear.textContent = t("clear");
     document.getElementById("ai-session-note").textContent = t("session");
+    const policyNode = document.getElementById("ai-rate-policy");
+    if (policyNode && activeRatePolicy) {
+      policyNode.textContent = language === "ar"
+        ? "حد الطلبات: " + activeRatePolicy.perMinute + " في الدقيقة · " + activeRatePolicy.perHour + " في الساعة. الطلبات غير الصالحة لا تُحتسب."
+        : language === "fr"
+          ? "Limite : " + activeRatePolicy.perMinute + " requêtes/minute · " + activeRatePolicy.perHour + "/heure. Les requêtes invalides ne sont pas comptées."
+          : "Rate limit: " + activeRatePolicy.perMinute + " requests/minute · " + activeRatePolicy.perHour + "/hour. Invalid requests do not count.";
+    }
     langButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.aiLang === language)));
     applyProviderSettings();
     if (!busy && !endpoint) setStatus("setup", "error");
@@ -332,17 +341,12 @@
       if (response.ok && data.status === "ready") {
         cloudflareDefaultModel = data.cloudflareModel || cloudflareDefaultModel;
         const policy = data.rateLimitPolicy || {};
+        activeRatePolicy = Number.isFinite(policy.perMinute) && Number.isFinite(policy.perHour)
+          ? { perMinute: policy.perMinute, perHour: policy.perHour }
+          : null;
         const policyNode = document.getElementById("ai-rate-policy");
-        if (policyNode) {
-          policyNode.textContent = Number.isFinite(policy.perMinute) && Number.isFinite(policy.perHour)
-            ? (language === "ar"
-              ? "حد الطلبات: " + policy.perMinute + " في الدقيقة · " + policy.perHour + " في الساعة. الطلبات غير الصالحة لا تُحتسب."
-              : language === "fr"
-                ? "Limite : " + policy.perMinute + " requêtes/minute · " + policy.perHour + "/heure. Les requêtes invalides ne sont pas comptées."
-                : "Rate limit: " + policy.perMinute + " requests/minute · " + policy.perHour + "/hour. Invalid requests do not count.")
-            : t("ratePolicy");
-          policyNode.hidden = !data.rateLimitConfigured;
-        }
+        if (policyNode) policyNode.hidden = !data.rateLimitConfigured || !activeRatePolicy;
+        if (activeRatePolicy) applyLanguage(language);
         Object.keys(providerDots).forEach(name => {
           const available = !!(data.providers && data.providers[name]);
           const dot = providerDots[name];
