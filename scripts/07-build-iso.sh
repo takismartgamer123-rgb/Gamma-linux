@@ -146,12 +146,12 @@ DEFAULT live
 LABEL live
     MENU LABEL Start Gamma Linux
     KERNEL /${LIVE_DIR}/vmlinuz
-    APPEND initrd=/${LIVE_DIR}/initrd.lz ${BOOT} quiet splash
+    APPEND initrd=/${LIVE_DIR}/initrd.lz ${BOOT} console=tty0 console=ttyS0,115200n8 quiet splash
 
 LABEL safe
     MENU LABEL Gamma Linux - Safe Graphics
     KERNEL /${LIVE_DIR}/vmlinuz
-    APPEND initrd=/${LIVE_DIR}/initrd.lz ${BOOT} nomodeset
+    APPEND initrd=/${LIVE_DIR}/initrd.lz ${BOOT} console=tty0 console=ttyS0,115200n8 nomodeset
 EOF
 
 # ==========================================================

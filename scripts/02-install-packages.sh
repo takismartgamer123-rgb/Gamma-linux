@@ -86,6 +86,17 @@ echo "LANG=en_US.UTF-8" | \
 # ==========================================
 
 COMMON_PKGS="
+# Tools required by the independent Gamma Installer in Live Session.
+util-linux
+e2fsprogs
+xfsprogs
+dosfstools
+parted
+debootstrap
+sudo
+xkb-data
+procps
+
 initramfs-tools
 acpi
 nano

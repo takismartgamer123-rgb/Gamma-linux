@@ -6,7 +6,7 @@
 >
 > **Made in Algeria 🇩🇿**
 
-Gamma Linux is an independent distribution project focused on practical compatibility, low resource use and extending the useful life of older computers. The project combines a Debian-based Legacy system with Gamma-specific desktop configuration, installer integration, applications and ISO build tooling.
+Gamma Linux is an independent distribution project focused on practical compatibility, low resource use and extending the useful life of older computers. The project combines a Debian-based Legacy system with Gamma-specific desktop configuration, installer integration, applications and ISO build tooling. The Legacy Live build now embeds the independent C++ Gamma Installer 1.0 binary and includes a live-only temporary session account so the installer can be launched directly from the desktop or a TTY.
 
 - **Website:** https://gamma-linux.is-local.org/
 - **Documentation:** https://gamma-linux.is-local.org/docs/

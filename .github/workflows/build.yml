@@ -113,7 +113,7 @@ jobs:
 
     - name: 03 Install Gamma Components
       run: |
-        bash scripts/03-install-gamma.sh
+        bash scripts/03-install-gamma.sh ${{ matrix.edition }}
 
     - name: 04 Configure System
       run: |

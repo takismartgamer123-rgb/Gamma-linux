@@ -155,7 +155,7 @@ EOF
 # Gamma installer launcher
 # ==========================================================
 
-sudo tee "$CHROOT/usr/local/bin/gamma-installer" >/dev/null <<'EOF'
+sudo tee "$CHROOT/usr/local/bin/gamma-calamares-installer" >/dev/null <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -180,23 +180,108 @@ exec pkexec env \
     calamares "$@"
 EOF
 
-sudo chmod +x "$CHROOT/usr/local/bin/gamma-installer"
+sudo chmod +x "$CHROOT/usr/local/bin/gamma-calamares-installer"
 
-sudo tee "$CHROOT/usr/share/applications/gamma-installer.desktop" >/dev/null <<EOF
+sudo tee "$CHROOT/usr/share/applications/gamma-calamares-installer.desktop" >/dev/null <<EOF
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Install Gamma Linux
+Name=Install Gamma Linux (Calamares)
 GenericName=System Installer
-Comment=Install Gamma Linux to your computer
-Keywords=gamma;system;installer;
-TryExec=gamma-installer
-Exec=gamma-installer
+Comment=Install Gamma Linux with the legacy Calamares installer
+Keywords=gamma;system;installer;calamares;
+TryExec=gamma-calamares-installer
+Exec=gamma-calamares-installer
 Icon=calamares
 Terminal=false
 StartupNotify=true
 Categories=System;Settings;
 EOF
+
+
+# Gamma Installer terminal entry
+sudo tee "$CHROOT/usr/share/applications/gamma-installer.desktop" >/dev/null <<'EOF'
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Gamma Installer
+GenericName=Universal Linux Installer
+Comment=Install a Linux distribution with Gamma Installer
+Keywords=gamma;linux;system;installer;
+TryExec=gamma-installer
+Exec=sudo /usr/local/bin/gamma-installer --wizard
+Icon=utilities-terminal
+Terminal=true
+StartupNotify=true
+Categories=System;Settings;
+EOF
+
+# Live-only session provisioning. This remains inert on installed boots.
+sudo tee "$CHROOT/usr/local/sbin/gamma-live-session-setup" >/dev/null <<'LIVESETUP'
+#!/bin/sh
+set -eu
+CMDLINE=" $(cat /proc/cmdline 2>/dev/null || true) "
+case "$CMDLINE" in
+    *" boot=live "*) ;;
+    *) exit 0 ;;
+esac
+if ! getent group sudo >/dev/null 2>&1; then groupadd sudo; fi
+if ! getent passwd gamma >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash --gid sudo gamma
+else
+    usermod --append --groups sudo gamma
+fi
+passwd --lock gamma >/dev/null 2>&1 || true
+install -d -m 0755 /etc/sudoers.d
+printf '%s\n' 'gamma ALL=(root) NOPASSWD: /usr/local/bin/gamma-installer' > /etc/sudoers.d/90-gamma-live
+chmod 0440 /etc/sudoers.d/90-gamma-live
+visudo -cf /etc/sudoers.d/90-gamma-live >/dev/null
+cat > /etc/lightdm/lightdm.conf <<'LIGHTDM'
+[Seat:*]
+user-session=enlightenment
+greeter-session=lightdm-gtk-greeter
+greeter-hide-users=false
+greeter-show-manual-login=true
+allow-guest=false
+autologin-user=gamma
+autologin-user-timeout=0
+autologin-session=enlightenment
+LIGHTDM
+install -d -m 0755 /etc/systemd/system/serial-getty@ttyS0.service.d
+cat > /etc/systemd/system/serial-getty@ttyS0.service.d/gamma-live.conf <<'GETTY'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin gamma --noclear %I 115200,38400,9600 vt100
+GETTY
+systemctl daemon-reload
+if [ -w /dev/ttyS0 ]; then
+    {
+        echo "GAMMA_LIVE_SESSION_READY=1"
+        /usr/local/bin/gamma-installer --version
+    } > /dev/ttyS0
+fi
+LIVESETUP
+sudo chmod 0755 "$CHROOT/usr/local/sbin/gamma-live-session-setup"
+
+sudo tee "$CHROOT/usr/lib/systemd/system/gamma-live-session.service" >/dev/null <<'UNIT'
+[Unit]
+Description=Gamma Live Session provisioning
+After=local-fs.target
+Before=systemd-user-sessions.service display-manager.service serial-getty@ttyS0.service
+ConditionKernelCommandLine=boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gamma-live-session-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo install -d "$CHROOT/etc/systemd/system/multi-user.target.wants"
+sudo ln -sfn /usr/lib/systemd/system/gamma-live-session.service "$CHROOT/etc/systemd/system/multi-user.target.wants/gamma-live-session.service"
+
+
 
 # ==========================================================
 # ZRAM — Gamma pre-tuned

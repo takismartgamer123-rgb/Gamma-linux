@@ -82,12 +82,12 @@ set timeout=5
 set default=0
 
 menuentry "Gamma Linux v2.7 ${EDITION}" {
-    linux /${LIVE_DIR}/vmlinuz ${BOOT} quiet splash
+    linux /${LIVE_DIR}/vmlinuz ${BOOT} console=tty0 console=ttyS0,115200n8 quiet splash
     initrd /${LIVE_DIR}/initrd.lz
 }
 
 menuentry "Gamma Linux v2.7 ${EDITION} - Safe Graphics" {
-    linux /${LIVE_DIR}/vmlinuz ${BOOT} nomodeset
+    linux /${LIVE_DIR}/vmlinuz ${BOOT} console=tty0 console=ttyS0,115200n8 nomodeset
     initrd /${LIVE_DIR}/initrd.lz
 }
 EOF
