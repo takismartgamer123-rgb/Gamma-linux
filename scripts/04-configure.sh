@@ -435,54 +435,7 @@ sudo install -d "$GAMMA_ADAPTIVE_DEST"
 sudo install -m 0644 "$GAMMA_ADAPTIVE_SOURCE/main.py" "$GAMMA_ADAPTIVE_DEST/main.py"
 sudo install -m 0644 "$GAMMA_ADAPTIVE_SOURCE/module.desc" "$GAMMA_ADAPTIVE_DEST/module.desc"
 
-if ! grep -Eq '^[[:space:]]*-[[:space:]]*gamma-adaptive-tuning[[:space:]]*
-
-sudo tee "$CAL_ROOT/branding/gamma/branding.desc" >/dev/null <<EOF
----
-componentName: gamma
-
-strings:
-    productName: "Gamma Linux"
-    shortProductName: "Gamma"
-    version: "2.7"
-    shortVersion: "2.7"
-    versionedName: "Gamma Linux 2.7"
-    shortVersionedName: "Gamma 2.7"
-    bootloaderEntryName: "Gamma Linux"
-    productComment: "No PC deserves to die."
-    productWelcome: "Welcome to Gamma Linux"
-    productUrl: "https://github.com/takismartgamer123-rgb/Gamma-linux"
-EOF
-
-# ==========================================================
-# Installer configuration sanity check
-# ==========================================================
-
-echo "[04] Calamares configuration:"
-grep -E '^[[:space:]]*branding:' \
-    "$CAL_ROOT/settings.conf" || true
-
-# ==========================================================
-# ZRAM sanity check
-# ==========================================================
-
-echo "[04] ZRAM configuration:"
-cat "$CHROOT/etc/default/zramswap"
-
-# ==========================================================
-# Clean package cache
-# ==========================================================
-
-sudo chroot "$CHROOT" apt-get clean
-
-sudo rm -rf \
-    "$CHROOT/var/cache/apt/archives/"* \
-    "$CHROOT/tmp/"* \
-    "$CHROOT/var/tmp/"* \
-    2>/dev/null || true
-
-echo "[04] Gamma configuration completed."
- "$CAL_ROOT/settings.conf"; then
+if ! grep -Eq '^[[:space:]]*-[[:space:]]*gamma-adaptive-tuning[[:space:]]*$' "$CAL_ROOT/settings.conf"; then
     TEMP_SETTINGS="$(mktemp)"
     if ! sudo awk '
         /^[[:space:]]*sequence:[[:space:]]*$/ { in_sequence=1 }
@@ -532,8 +485,7 @@ EOF
 # ==========================================================
 
 echo "[04] Calamares configuration:"
-grep -E '^[[:space:]]*branding:' \
-    "$CAL_ROOT/settings.conf" || true
+grep -E '^[[:space:]]*branding:' "$CAL_ROOT/settings.conf" || true
 
 # ==========================================================
 # ZRAM sanity check
