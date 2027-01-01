@@ -1,0 +1,79 @@
+name: Gamma Legacy + Gamma Installer Live E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/gamma-legacy-live-installer.yml"
+      - ".github/workflows/build.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gamma-legacy-live-installer:
+    name: Build Gamma Legacy and run Gamma Installer from Live Session
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      GAMMA_INSTALLER_REF: 02e0fddc18c786543d77de9de224c161eacbdc0b5de24253618e9426eb6e38ab
+    steps:
+      - name: Checkout Gamma Linux
+        uses: actions/checkout@v4
+
+      - name: Install build and VM dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential g++-multilib git file cmake pkg-config \
+            debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
+            mtools dosfstools isolinux syslinux-common \
+            qemu-system-x86 qemu-utils ovmf \
+            libefl-all-dev expect netcat-openbsd \
+            e2fsprogs xfsprogs parted
+
+      - name: Validate shell scripts
+        run: |
+          for script in scripts/*.sh; do
+            echo "Checking $script"
+            bash -n "$script"
+          done
+
+      - name: 01 Prepare Legacy root
+        run: bash scripts/01-prepare.sh legacy
+
+      - name: 02 Install Legacy packages
+        run: bash scripts/02-install-packages.sh legacy
+
+      - name: 03 Build Gamma and install Gamma Installer
+        run: bash scripts/03-install-gamma.sh legacy
+
+      - name: 04 Configure Gamma Live
+        run: bash scripts/04-configure.sh legacy
+
+      - name: 05 Build Legacy SquashFS
+        run: bash scripts/05-build-squashfs.sh legacy
+
+      - name: 06 Build Legacy EFI
+        run: bash scripts/06-build-efi.sh legacy
+
+      - name: 07 Build Legacy ISO
+        run: bash scripts/07-build-iso.sh legacy
+
+      - name: 09 Boot Gamma Live and run Gamma Installer TUI
+        run: bash scripts/09-test-live-installer.sh output/gamma-legacy.iso
+
+      - name: Upload ISO and live-session evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamma-legacy-installer-live-e2e
+          path: |
+            output/gamma-legacy.iso
+            ${{ runner.temp }}/gamma-legacy-live-installer-test/serial-console.log
+          if-no-files-found: warn
+          retention-days: 14
