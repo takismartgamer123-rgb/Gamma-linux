@@ -85,8 +85,8 @@ echo "LANG=en_US.UTF-8" | \
 # Common Desktop Packages
 # ==========================================
 
-COMMON_PKGS="
 # Tools required by the independent Gamma Installer in Live Session.
+COMMON_PKGS="
 util-linux
 e2fsprogs
 xfsprogs
