@@ -76,12 +76,18 @@ sudo rm -f \
     "$CHROOT/var/lib/dbus/machine-id" \
     2>/dev/null || true
 
-# Runtime directories are recreated at boot
-echo "[05] Cleaning runtime directories..."
+# Keep the mountpoint directories in SquashFS, but never package live
+# device nodes, procfs/sysfs entries or stale runtime files.
+echo "[05] Preparing empty runtime mountpoints..."
 
-sudo rm -rf \
-    "$CHROOT/run/"* \
-    2>/dev/null || true
+for RUNTIME_DIR in dev proc sys run; do
+    if [ -L "$CHROOT/$RUNTIME_DIR" ]; then
+        sudo rm -f "$CHROOT/$RUNTIME_DIR"
+    fi
+    sudo mkdir -p "$CHROOT/$RUNTIME_DIR"
+    sudo find "$CHROOT/$RUNTIME_DIR" -mindepth 1 -maxdepth 1 \
+        -exec rm -rf -- {} +
+done
 
 # ==========================================================
 # Remove unnecessary package indexes/cache
@@ -194,11 +200,7 @@ sudo mksquashfs \
     -b 1M \
     -noappend \
     -no-xattrs \
-    -no-fragments \
-    -e dev \
-    -e proc \
-    -e sys \
-    -e run
+    -no-fragments
 
 END_TIME="$(date +%s)"
 
