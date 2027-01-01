@@ -73,10 +73,14 @@ INSTALLER_SOURCE="$ROOT/build/gamma-installer-src"
 INSTALLER_BUILD="$ROOT/build/gamma-installer-build"
 
 rm -rf "$INSTALLER_SOURCE" "$INSTALLER_BUILD"
-mkdir -p "$ROOT/build"
+mkdir -p "$ROOT/build" "$INSTALLER_SOURCE"
 
-git clone --depth=1 --branch main https://github.com/AjnaBit/gamma-installer.git "$INSTALLER_SOURCE"
-FETCHED_INSTALLER_SHA="$(git -C "$INSTALLER_SOURCE" rev-parse HEAD)"
+# Fetch the immutable pinned revision directly. Do not clone main and compare
+# its moving HEAD: documentation-only commits must not break a reproducible build.
+git -C "$INSTALLER_SOURCE" init -q
+git -C "$INSTALLER_SOURCE" remote add origin https://github.com/AjnaBit/gamma-installer.git
+git -C "$INSTALLER_SOURCE" fetch --depth=1 origin "$GAMMA_INSTALLER_REF"
+FETCHED_INSTALLER_SHA="$(git -C "$INSTALLER_SOURCE" rev-parse FETCH_HEAD)"
 if [ "$FETCHED_INSTALLER_SHA" != "$GAMMA_INSTALLER_REF" ]; then
     echo "ERROR: Gamma Installer source pin mismatch."
     echo "Expected: $GAMMA_INSTALLER_REF"
@@ -84,7 +88,7 @@ if [ "$FETCHED_INSTALLER_SHA" != "$GAMMA_INSTALLER_REF" ]; then
     echo "Update GAMMA_INSTALLER_REF only after reviewing the intended installer commit."
     exit 1
 fi
-git -C "$INSTALLER_SOURCE" checkout --detach "$GAMMA_INSTALLER_REF"
+git -C "$INSTALLER_SOURCE" checkout --detach FETCH_HEAD
 
 CMAKE_FLAGS=()
 if [ "$EDITION" = "legacy" ]; then
