@@ -160,6 +160,7 @@ case "$EDITION" in
 
         PKGS="
         linux-image-686-pae
+        live-boot
 
         $COMMON_PKGS
 
@@ -260,6 +261,14 @@ echo "[02] LightDM greeter OK"
 # ==========================================
 # Verify Calamares
 # ==========================================
+
+if [ "$EDITION" = "legacy" ]; then
+    if ! sudo chroot chroot dpkg -s live-boot >/dev/null 2>&1; then
+        echo "ERROR: live-boot is required for the Legacy boot=live ISO."
+        exit 1
+    fi
+    echo "[02] live-boot OK"
+fi
 
 if [ "$EDITION" != "legacy" ]; then
 
