@@ -233,7 +233,7 @@ else
 fi
 passwd --lock gamma >/dev/null 2>&1 || true
 install -d -m 0755 /etc/sudoers.d
-printf '%s\n' 'gamma ALL=(root) NOPASSWD: /usr/local/bin/gamma-installer' > /etc/sudoers.d/90-gamma-live
+printf '%s\n' 'gamma ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-gamma-live
 chmod 0440 /etc/sudoers.d/90-gamma-live
 visudo -cf /etc/sudoers.d/90-gamma-live >/dev/null
 cat > /etc/lightdm/lightdm.conf <<'LIGHTDM'
