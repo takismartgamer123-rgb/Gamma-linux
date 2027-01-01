@@ -67,6 +67,9 @@ jobs:
 
         sudo apt-get install -y \
           build-essential \
+          g++-multilib \
+          git \
+          file \
           cmake \
           pkg-config \
           debootstrap \
