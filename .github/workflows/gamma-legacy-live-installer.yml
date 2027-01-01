@@ -33,7 +33,7 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
             mtools dosfstools isolinux syslinux-common \
             qemu-system-x86 qemu-utils ovmf \
-            libefl-all-dev expect netcat-openbsd \
+            libunwind-dev libefl-all-dev expect netcat-openbsd \
             e2fsprogs xfsprogs parted
 
       - name: Validate shell scripts
