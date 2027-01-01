@@ -254,11 +254,10 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin gamma --noclear %I 115200,38400,9600 vt100
 GETTY
 systemctl daemon-reload
+install -d -m 0755 /run/gamma-live-session
+printf '%s\n' "ready" > /run/gamma-live-session/ready
 if [ -w /dev/ttyS0 ]; then
-    {
-        echo "GAMMA_LIVE_SESSION_READY=1"
-        /usr/local/bin/gamma-installer --version
-    } > /dev/ttyS0
+    printf '%s\n' "Gamma Live Session ready" > /dev/ttyS0
 fi
 LIVESETUP
 sudo chmod 0755 "$CHROOT/usr/local/sbin/gamma-live-session-setup"

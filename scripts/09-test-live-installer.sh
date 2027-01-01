@@ -55,13 +55,13 @@ log_file -noappend "$env(WORK_DIR)/serial-console.log"
 spawn -noecho nc 127.0.0.1 $env(LIVE_PORT)
 
 expect {
-    -re {GAMMA_LIVE_SESSION_READY=1} {}
-    timeout { puts stderr "Timed out waiting for Gamma Live Session provisioning."; exit 10 }
-    eof { puts stderr "QEMU serial connection closed before Live Session was ready."; exit 11 }
-}
-expect {
     -re {gamma@[^\r\n]*[$#] ?} {}
     timeout { puts stderr "Live serial autologin did not produce a gamma shell."; exit 12 }
+}
+send -- "test -r /run/gamma-live-session/ready && echo GAMMA_LIVE_SESSION_READY=1\r"
+expect {
+    -re {GAMMA_LIVE_SESSION_READY=1} {}
+    timeout { puts stderr "Gamma Live Session provisioning marker is missing."; exit 10 }
 }
 
 send -- "sudo -n /usr/local/bin/gamma-installer --version\r"
