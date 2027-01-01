@@ -75,10 +75,16 @@ INSTALLER_BUILD="$ROOT/build/gamma-installer-build"
 rm -rf "$INSTALLER_SOURCE" "$INSTALLER_BUILD"
 mkdir -p "$ROOT/build"
 
-git init "$INSTALLER_SOURCE"
-git -C "$INSTALLER_SOURCE" remote add origin https://github.com/AjnaBit/gamma-installer.git
-git -C "$INSTALLER_SOURCE" fetch --depth=1 origin "$GAMMA_INSTALLER_REF"
-git -C "$INSTALLER_SOURCE" checkout --detach FETCH_HEAD
+git clone --depth=1 --branch main https://github.com/AjnaBit/gamma-installer.git "$INSTALLER_SOURCE"
+FETCHED_INSTALLER_SHA="$(git -C "$INSTALLER_SOURCE" rev-parse HEAD)"
+if [ "$FETCHED_INSTALLER_SHA" != "$GAMMA_INSTALLER_REF" ]; then
+    echo "ERROR: Gamma Installer source pin mismatch."
+    echo "Expected: $GAMMA_INSTALLER_REF"
+    echo "Fetched : $FETCHED_INSTALLER_SHA"
+    echo "Update GAMMA_INSTALLER_REF only after reviewing the intended installer commit."
+    exit 1
+fi
+git -C "$INSTALLER_SOURCE" checkout --detach "$GAMMA_INSTALLER_REF"
 
 CMAKE_FLAGS=()
 if [ "$EDITION" = "legacy" ]; then
