@@ -68,7 +68,7 @@ echo "[03] Gamma Components installed successfully."
 
 echo "[03] Building the independent Gamma Installer..."
 
-GAMMA_INSTALLER_REF="${GAMMA_INSTALLER_REF:-73e8043313682863c020364b108f3325b1b602929b06e9b1fee930300d1e872d}"
+GAMMA_INSTALLER_REF="${GAMMA_INSTALLER_REF:-ae0cd358b8386021b1a46a02a62b81612cda5f03430ea5fd6b1c2b63f080b4af}"
 INSTALLER_SOURCE="$ROOT/build/gamma-installer-src"
 INSTALLER_BUILD="$ROOT/build/gamma-installer-build"
 
