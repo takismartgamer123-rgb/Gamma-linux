@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      GAMMA_INSTALLER_REF: 61a2ac52caaa27924edea303056b807583b7bc06cebd404d50e06c691cf2e571
+      GAMMA_INSTALLER_REF: 73e8043313682863c020364b108f3325b1b602929b06e9b1fee930300d1e872d
     steps:
       - name: Checkout Gamma Linux
         uses: actions/checkout@v4
